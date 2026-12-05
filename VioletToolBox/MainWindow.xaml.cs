@@ -8329,9 +8329,17 @@ namespace WpfApp1
             }
         }
 
+        // 工具路径解析结果缓存，避免设备检测定时器每轮重复扫描磁盘。
+        // 仅缓存命中的结果；未命中时下次重新探测，覆盖用户中途安装 platform-tools 的场景。
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> ToolPathCache = new(StringComparer.OrdinalIgnoreCase);
+
         private string GetToolPath(string toolName)
         {
-            // 可能的路径列表，按优先级排序
+            if (ToolPathCache.TryGetValue(toolName, out string? cachedPath) && File.Exists(cachedPath))
+            {
+                return cachedPath;
+            }
+
             var possiblePaths = new List<string>
             {
                 // 1. 应用程序同目录下的platform-tools（最高优先级）
@@ -8356,11 +8364,51 @@ namespace WpfApp1
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "Local", "Android", "Sdk", "platform-tools", toolName)
             };
 
+            // 8. winget 安装的 platform-tools（如 Google.PlatformTools），
+            //    winget 包目录不会出现在应用的 PATH 中，需要主动扫描。
+            try
+            {
+                string wingetPackagesRoot = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Microsoft", "WinGet", "Packages");
+                if (Directory.Exists(wingetPackagesRoot))
+                {
+                    foreach (var packageDir in Directory.EnumerateDirectories(wingetPackagesRoot))
+                    {
+                        possiblePaths.Add(Path.Combine(packageDir, "platform-tools", toolName));
+                    }
+                }
+            }
+            catch
+            {
+                // winget 目录不可访问时忽略，继续后续探测
+            }
+
+            // 9. 逐项探测进程 PATH 环境变量中的目录。
+            //    裸工具名（第5条）在 File.Exists 语境下只相对工作目录检查，
+            //    WPF 进程的 PATH 与终端可能不同，需要显式展开。
+            try
+            {
+                string pathEnv = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+                foreach (var dir in pathEnv.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (Directory.Exists(dir))
+                    {
+                        possiblePaths.Add(Path.Combine(dir, toolName));
+                    }
+                }
+            }
+            catch
+            {
+                // PATH 不可用时忽略
+            }
+
             // 检查每个可能的路径
             foreach (var path in possiblePaths)
             {
                 if (!string.IsNullOrEmpty(path) && File.Exists(path))
                 {
+                    ToolPathCache[toolName] = path;
                     return path;
                 }
             }
