@@ -6568,8 +6568,18 @@ namespace WpfApp1
             });
         }
 
-        private void CmdButton_Click(object sender, RoutedEventArgs e)
+        // Maps the UI language to the value passed to platform-tools\CMD.bat via
+        // the VIOLET_LANG environment variable so the command-line menu follows
+        // the language selected in the toolbox UI (zh default / en / ja).
+        private static string VioletLangFor(UiLanguage language) => language switch
         {
+            UiLanguage.English => "en",
+            UiLanguage.Japanese => "ja",
+            _ => "zh"
+        };
+
+        private void CmdButton_Click(object sender, RoutedEventArgs e)
+                    {
             try
             {
                 // 优先使用发布包自带的 CMD.bat（会配置完整刷机环境变量）
@@ -6581,9 +6591,10 @@ namespace WpfApp1
                     ProcessStartInfo startInfo = new ProcessStartInfo
                     {
                         FileName = cmdBatPath,
-                        UseShellExecute = true,
+                        UseShellExecute = false,
                         WorkingDirectory = platformToolsPath
                     };
+                    startInfo.EnvironmentVariables["VIOLET_LANG"] = VioletLangFor(_currentUiLanguage);
                     Process.Start(startInfo);
                     return;
                 }
@@ -6602,6 +6613,7 @@ namespace WpfApp1
                     UseShellExecute = false,
                     WorkingDirectory = Directory.Exists(toolsDir ?? string.Empty) ? toolsDir! : AppDomain.CurrentDomain.BaseDirectory
                 };
+                fallbackInfo.EnvironmentVariables["VIOLET_LANG"] = VioletLangFor(_currentUiLanguage);
                 if (!string.IsNullOrEmpty(toolsDir))
                 {
                     string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;

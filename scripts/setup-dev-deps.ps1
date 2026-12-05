@@ -48,13 +48,21 @@ foreach ($name in @("fh_loader.exe", "magiskboot.exe", "QSaharaServer.exe", "vio
     Copy-Item (Join-Path $src $name) $outDir -Force -ErrorAction SilentlyContinue
 }
 
-Write-Host "==> 修复 CMD.bat 编码（根治乱码）..."
-# 官方 CMD.bat 为 GBK 编码，而彩色输出引擎 ECHOC 按 GetConsoleCP() 解码参数：
-# 在系统代码页为 65001（Beta UTF-8）的机器上，GBK 字节按 UTF-8 解码全部变乱码。
-# 修复方式：转为 UTF-8 编码并在开头插入 chcp 65001，使解码页与文件编码
-# 在 GBK / UTF-8 两种系统上均保持一致。
+Write-Host "==> 安装多语言版 CMD.bat..."
+# 官方 CMD.bat 为 GBK 单语（中文）且存在乱码问题：其彩色输出引擎 ECHOC 按
+# GetConsoleCP() 解码参数，在系统代码页为 65001（Beta UTF-8）的机器上全部乱码。
+# 这里改用仓库内的多语言版（scripts/assets/CMD.bat）：
+#   - UTF-8 编码 + chcp 65001，GBK / UTF-8 系统上均无乱码；
+#   - 通过 VIOLET_LANG 环境变量跟随工具箱 UI 语言（zh/en/ja），
+#     由 MainWindow.CmdButton_Click 在启动时设置。
+$multiLangCmdBat = Join-Path $PSScriptRoot "assets\CMD.bat"
 $cmdBat = Join-Path $outDir "platform-tools\CMD.bat"
-if (Test-Path $cmdBat) {
+if (Test-Path $multiLangCmdBat) {
+    Copy-Item $multiLangCmdBat $cmdBat -Force
+    Write-Host "    已安装多语言版 CMD.bat (zh/en/ja, UTF-8)"
+}
+elseif (Test-Path $cmdBat) {
+    # 兼容路径：仓库内找不到多语言版时，退回旧的单语编码修复
     $gbk = [Text.Encoding]::GetEncoding(936)
     $text = $gbk.GetString([IO.File]::ReadAllBytes($cmdBat))
     $lines = ($text -replace "`r`n", "`n") -split "`n" | ForEach-Object { $_.TrimEnd("`r") }
@@ -62,7 +70,7 @@ if (Test-Path $cmdBat) {
     $fixed = @("@ECHO OFF", "chcp 65001 >nul") + $body
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [IO.File]::WriteAllText($cmdBat, ($fixed -join "`r`n") + "`r`n", $utf8NoBom)
-    Write-Host "    CMD.bat 已转为 UTF-8 + chcp 65001"
+    Write-Host "    CMD.bat 已转为 UTF-8 + chcp 65001（单语兼容模式）"
 }
 
 Write-Host ""
