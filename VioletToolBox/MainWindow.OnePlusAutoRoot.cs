@@ -2060,6 +2060,7 @@ namespace WpfApp1
 
         private void UpdateAutorootProgress(double value, string status)
         {
+            status = LocalizeUiText(status ?? "");
             void Update()
             {
                 if (AutorootProgressBar == null) return;

@@ -2272,19 +2272,19 @@ namespace WpfApp1
                 var ak3Box = this.FindName("GkiAk3PathTextBox") as System.Windows.Controls.TextBox;
                 if (bootBox == null || ak3Box == null)
                 {
-                    System.Windows.MessageBox.Show("缺少输入控件", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("缺少输入控件"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
                 var bootPath = bootBox.Text?.Trim() ?? string.Empty;
                 var ak3Path = ak3Box.Text?.Trim() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(bootPath) || !File.Exists(bootPath))
                 {
-                    System.Windows.MessageBox.Show("请先选择有效的 Boot 镜像文件（文件名不限）", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("请先选择有效的 Boot 镜像文件（文件名不限）"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
                 if (string.IsNullOrWhiteSpace(ak3Path) || !File.Exists(ak3Path))
                 {
-                    System.Windows.MessageBox.Show("请先选择有效的 AnyKernel3 压缩包", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("请先选择有效的 AnyKernel3 压缩包"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -2298,7 +2298,7 @@ namespace WpfApp1
                 var sevenZExe = System.IO.Path.Combine(appDir, "bin", "7z.exe");
                 if (!File.Exists(magiskbootExe) || !File.Exists(gkiPatchBat) || !File.Exists(sevenZExe))
                 {
-                    System.Windows.MessageBox.Show("程序目录缺少必要文件", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("程序目录缺少必要文件"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     if (!File.Exists(magiskbootExe)) AppendAutorootLog($"缺少文件: {magiskbootExe}", "red");
                     if (!File.Exists(gkiPatchBat)) AppendAutorootLog($"缺少文件: {gkiPatchBat}", "red");
                     if (!File.Exists(sevenZExe)) AppendAutorootLog($"缺少文件: {sevenZExe}", "red");
@@ -2424,7 +2424,7 @@ namespace WpfApp1
                 var newBoot = System.IO.Path.Combine(extractedDir, "boot-new.img");
                 if (!File.Exists(newBoot) || new FileInfo(newBoot).Length == 0)
                 {
-                    System.Windows.MessageBox.Show("未生成新镜像", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("未生成新镜像"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     AppendAutorootLog("未生成新镜像", "red");
                     return;
                 }
@@ -2498,13 +2498,13 @@ namespace WpfApp1
 
             if (!File.Exists(txtBootPath.Text))
             {
-                System.Windows.MessageBox.Show("Boot文件不存在...", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                System.Windows.MessageBox.Show(LocalizeUiText("管理器安装包不存在..."), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if ((isAlpha || isKernelPatch) && !downloadManager && !File.Exists(selectedManagerPath))
             {
-                System.Windows.MessageBox.Show("管理器安装包不存在...", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                System.Windows.MessageBox.Show(LocalizeUiText("修补失败...请检查文件和路径是否正确。"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -2616,15 +2616,14 @@ namespace WpfApp1
                     AppendAutorootLog($"修补成功...输出文件：{outputPath}");
                 }
                 else
-                {
-                    System.Windows.MessageBox.Show("修补失败...请检查文件和路径是否正确。", "错误", 
-                        MessageBoxButton.OK, MessageBoxImage.Error);
+                                {
+                    System.Windows.MessageBox.Show(LocalizeUiText("未找到AVB私钥目录，请确认程序目录或项目根目录存在 avbtool\\tools\\pem。"), LocalizeUiText("AVB签名"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             catch (Exception ex)
             {
                 AppendAutorootLog($"{patchScheme} 修补失败: {ex.Message}", "red");
-                System.Windows.MessageBox.Show($"修补过程中发生错误：{ex.Message}", "错误", 
+                System.Windows.MessageBox.Show(LocalizeUiText($"修补过程中发生错误：{ex.Message}"), LocalizeUiText("错误"),
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
@@ -3298,7 +3297,7 @@ namespace WpfApp1
             if (string.IsNullOrWhiteSpace(avbRoot))
             {
                 AppendAutorootLog("未找到AVB私钥目录", "red");
-                System.Windows.MessageBox.Show("未找到AVB私钥目录，请确认程序目录或项目根目录存在 avbtool\\tools\\pem。", "AVB签名", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText("错误：未找到fastboot工具"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -3482,7 +3481,7 @@ namespace WpfApp1
         {
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             {
-                System.Windows.MessageBox.Show($"请先选择 {displayName}。", "AVB签名", MessageBoxButton.OK, MessageBoxImage.Warning);
+                System.Windows.MessageBox.Show(LocalizeUiText($"请先选择 {displayName}。"), LocalizeUiText("AVB签名"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
 
@@ -4068,6 +4067,7 @@ namespace WpfApp1
         // 在应用管理日志文本框中追加日志
         private void AppendAppManagementLog(string message)
         {
+            message = LocalizeUiText(message ?? "");
             try
             {
                 var logBox = this.FindName("AppManagementLogTextBox") as System.Windows.Controls.TextBox;
@@ -5037,7 +5037,7 @@ namespace WpfApp1
                 string fastbootPath = GetFastbootPath();
                 if (string.IsNullOrEmpty(fastbootPath))
                 {
-                    System.Windows.MessageBox.Show("错误：未找到fastboot工具", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("请在Fastboot模式下使用此功能"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -5045,7 +5045,7 @@ namespace WpfApp1
                 string deviceCheckResult = await ExecuteFastbootCommand(fastbootPath, "devices");
                 if (string.IsNullOrEmpty(deviceCheckResult) || !deviceCheckResult.Contains("fastboot"))
                 {
-                    System.Windows.MessageBox.Show("请在Fastboot模式下使用此功能", "错误", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    System.Windows.MessageBox.Show(LocalizeUiText("无法获取当前槽位信息"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -5054,7 +5054,7 @@ namespace WpfApp1
                 
                 if (string.IsNullOrEmpty(currentSlotOutput))
                 {
-                    System.Windows.MessageBox.Show("无法获取当前槽位信息", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("无法解析当前槽位信息"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -5063,7 +5063,7 @@ namespace WpfApp1
                 
                 if (string.IsNullOrEmpty(currentSlot))
                 {
-                    System.Windows.MessageBox.Show("无法解析当前槽位信息", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText("小米USB安全设置强开完成！\n\n设置已成功修改，重启设备生效"), LocalizeUiText("操作完成"), MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
@@ -5079,7 +5079,7 @@ namespace WpfApp1
                 }
                 else
                 {
-                    System.Windows.MessageBox.Show($"未知的槽位: {currentSlot}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText($"未知的槽位: {currentSlot}"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -5110,7 +5110,7 @@ namespace WpfApp1
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"切换槽位时发生错误: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"切换槽位时发生错误: {ex.Message}"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -6568,27 +6568,58 @@ namespace WpfApp1
             });
         }
 
-        private void CmdButton_Click(object sender, RoutedEventArgs e)
+        // Maps the UI language to the value passed to platform-tools\CMD.bat via
+        // the VIOLET_LANG environment variable so the command-line menu follows
+        // the language selected in the toolbox UI (zh default / en / ja).
+        private static string VioletLangFor(UiLanguage language) => language switch
         {
+            UiLanguage.English => "en",
+            UiLanguage.Japanese => "ja",
+            _ => "zh"
+        };
+
+        private void CmdButton_Click(object sender, RoutedEventArgs e)
+                    {
             try
             {
+                // 优先使用发布包自带的 CMD.bat（会配置完整刷机环境变量）
                 string platformToolsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "platform-tools");
                 string cmdBatPath = Path.Combine(platformToolsPath, "CMD.bat");
-                
+
                 if (File.Exists(cmdBatPath))
                 {
                     ProcessStartInfo startInfo = new ProcessStartInfo
                     {
                         FileName = cmdBatPath,
-                        UseShellExecute = true,
+                        UseShellExecute = false,
                         WorkingDirectory = platformToolsPath
                     };
+                    startInfo.EnvironmentVariables["VIOLET_LANG"] = VioletLangFor(_currentUiLanguage);
                     Process.Start(startInfo);
+                    return;
                 }
-                else
+
+                // 发布包缺失时（如源码 Debug 构建）自动降级：
+                // 探测 adb/fastboot 所在的 platform-tools 目录（含 winget、PATH 等场景），
+                // 将其加入 PATH 后启动系统 cmd，保证命令行里可直接使用 adb / fastboot。
+                string adbPath = GetToolPath("adb.exe");
+                string? toolsDir = File.Exists(adbPath)
+                    ? Path.GetDirectoryName(adbPath)
+                    : null;
+
+                var fallbackInfo = new ProcessStartInfo
                 {
-                    ShowMessage($"未找到CMD.bat文件: {cmdBatPath}");
+                    FileName = "cmd.exe",
+                    UseShellExecute = false,
+                    WorkingDirectory = Directory.Exists(toolsDir ?? string.Empty) ? toolsDir! : AppDomain.CurrentDomain.BaseDirectory
+                };
+                fallbackInfo.EnvironmentVariables["VIOLET_LANG"] = VioletLangFor(_currentUiLanguage);
+                if (!string.IsNullOrEmpty(toolsDir))
+                {
+                    string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+                    fallbackInfo.EnvironmentVariables["PATH"] = toolsDir + ";" + currentPath;
                 }
+                Process.Start(fallbackInfo);
             }
             catch (Exception ex)
             {
@@ -6700,7 +6731,7 @@ namespace WpfApp1
                 LogSimpleStatus("ADB修复完成，重新打开投屏即可.");
                 taskStopwatch.Stop();
                 LogSimpleStatus($"任务结束，耗时{taskStopwatch.Elapsed.TotalSeconds:F1}秒.");
-                System.Windows.MessageBox.Show("ADB异常修复完成！\n\n现在重新打开投屏即可", "修复完成", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("发生内部错误：找不到日志文本框。"));
             }
             catch (Exception ex)
             {
@@ -6778,12 +6809,12 @@ namespace WpfApp1
                 LogSimpleStatus("强开成功，重启设备后生效.");
                 taskStopwatch.Stop();
                 LogSimpleStatus($"任务结束，耗时{taskStopwatch.Elapsed.TotalSeconds:F1}秒.");
-                System.Windows.MessageBox.Show("小米USB安全设置强开完成！\n\n设置已成功修改，重启设备生效", "操作完成", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
+                                System.Windows.MessageBox.Show(LocalizeUiText("检测到Fastboot蜡笔了！\n\n请按以下步骤操作：\n1. 长按电源键加音量减\n2. 重新进入Fastboot\n3. 重新点击开始线刷"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
             catch (Exception ex)
             {
                 LogSimpleStatus($"错误: 小米 USB 安全设置启用失败 | {ex.Message}");
-                System.Windows.MessageBox.Show($"操作失败: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"操作失败: {ex.Message}"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -7021,6 +7052,7 @@ namespace WpfApp1
 
         private void AppendOcdtLog(string message, System.Windows.Media.Brush color = null)
         {
+            message = LocalizeUiText(message ?? "");
             var paragraph = new Paragraph(new Run($"[{DateTime.Now:HH:mm:ss}] {message}"));
             if (color != null)
             {
@@ -8329,9 +8361,17 @@ namespace WpfApp1
             }
         }
 
+        // 工具路径解析结果缓存，避免设备检测定时器每轮重复扫描磁盘。
+        // 仅缓存命中的结果；未命中时下次重新探测，覆盖用户中途安装 platform-tools 的场景。
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> ToolPathCache = new(StringComparer.OrdinalIgnoreCase);
+
         private string GetToolPath(string toolName)
         {
-            // 可能的路径列表，按优先级排序
+            if (ToolPathCache.TryGetValue(toolName, out string? cachedPath) && File.Exists(cachedPath))
+            {
+                return cachedPath;
+            }
+
             var possiblePaths = new List<string>
             {
                 // 1. 应用程序同目录下的platform-tools（最高优先级）
@@ -8356,11 +8396,51 @@ namespace WpfApp1
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "Local", "Android", "Sdk", "platform-tools", toolName)
             };
 
+            // 8. winget 安装的 platform-tools（如 Google.PlatformTools），
+            //    winget 包目录不会出现在应用的 PATH 中，需要主动扫描。
+            try
+            {
+                string wingetPackagesRoot = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Microsoft", "WinGet", "Packages");
+                if (Directory.Exists(wingetPackagesRoot))
+                {
+                    foreach (var packageDir in Directory.EnumerateDirectories(wingetPackagesRoot))
+                    {
+                        possiblePaths.Add(Path.Combine(packageDir, "platform-tools", toolName));
+                    }
+                }
+            }
+            catch
+            {
+                // winget 目录不可访问时忽略，继续后续探测
+            }
+
+            // 9. 逐项探测进程 PATH 环境变量中的目录。
+            //    裸工具名（第5条）在 File.Exists 语境下只相对工作目录检查，
+            //    WPF 进程的 PATH 与终端可能不同，需要显式展开。
+            try
+            {
+                string pathEnv = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+                foreach (var dir in pathEnv.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (Directory.Exists(dir))
+                    {
+                        possiblePaths.Add(Path.Combine(dir, toolName));
+                    }
+                }
+            }
+            catch
+            {
+                // PATH 不可用时忽略
+            }
+
             // 检查每个可能的路径
             foreach (var path in possiblePaths)
             {
                 if (!string.IsNullOrEmpty(path) && File.Exists(path))
                 {
+                    ToolPathCache[toolName] = path;
                     return path;
                 }
             }
@@ -8431,7 +8511,10 @@ namespace WpfApp1
 
         private void ShowMessage(string message)
         {
-    }
+            // 恢复错误/提示反馈：原开源版本此处方法体为空，
+            // 导致 CMD命令行等功能的失败分支静默无反应。
+            System.Windows.MessageBox.Show(LocalizeUiText("缺少输入控件"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
+        }
 
     private sealed class DriverFileItem
     {
@@ -10354,6 +10437,7 @@ namespace WpfApp1
         // 向日志文本框添加消息的辅助方法
         private void LogToFlashTextBox(string message)
         {
+            message = LocalizeUiText(message ?? "");
             AppendStyledFlashLog(message, FlashLogDefaultBrush);
         }
 
@@ -10405,6 +10489,7 @@ namespace WpfApp1
         // 简化的状态日志方法，只显示关键状态信息
         private void LogSimpleStatus(string message)
         {
+            message = LocalizeUiText(message ?? "");
             System.Windows.Media.Brush brush = FlashLogDefaultBrush;
             bool bold = false;
 
@@ -12334,7 +12419,7 @@ namespace WpfApp1
             
             if (logTextBox == null)
             {
-                System.Windows.MessageBox.Show("发生内部错误：找不到日志文本框。");
+                System.Windows.MessageBox.Show(LocalizeUiText("发生内部错误：找不到日志文本框。"));
                 return;
             }
 
@@ -13034,9 +13119,9 @@ if (startXiaomiFlashButton != null)
                                             hasMissmatchingDetected = false;
                                             
                                             // 10秒后仍无新日志，弹出警告
-                                            System.Windows.MessageBox.Show("检测到Fastboot蜡笔了！\n\n请按以下步骤操作：\n1. 长按电源键加音量减\n2. 重新进入Fastboot\n3. 重新点击开始线刷",
-                                                          "警告", 
-                                                          MessageBoxButton.OK, 
+                                                                                        System.Windows.MessageBox.Show(LocalizeUiText("检测到Fastboot蜡笔了！\n\n请按以下步骤操作：\n1. 长按电源键加音量减\n2. 重新进入Fastboot\n3. 重新点击开始线刷"),
+                                            LocalizeUiText("警告"),
+                                                          MessageBoxButton.OK,
                                                           MessageBoxImage.Warning);
                                             
                                             // 重新启用按钮，让用户可以再次尝试
@@ -13058,17 +13143,17 @@ if (startXiaomiFlashButton != null)
                                             lowerData.Contains("失败") || lowerData.Contains("错误")))
                                         {
                                             hasShownFailureMessage = true;
-                                            System.Windows.MessageBox.Show($"线刷失败！\n\n错误信息：{args.Data}\n\n连接不稳定，设备断开了，请重新进入Fastboot再试",
-                                                          "小米线刷失败", 
+                                            System.Windows.MessageBox.Show(LocalizeUiText($"线刷失败！\n\n错误信息：{args.Data}\n\n请检查设备连接状态、驱动程序或刷机包是否正确。"),
+                                                          LocalizeUiText("小米线刷失败"),
                                                           MessageBoxButton.OK, 
                                                           MessageBoxImage.Error);
                                         }
                                         // 检测Rebooting字样，弹出刷机完成提示
                                         else if (lowerData.Contains("rebooting"))
                                         {
-                                            System.Windows.MessageBox.Show("刷机完成！\n\n设备正在重启，请等待手机重启完成。",
-                                                          "小米线刷", 
-                                                          MessageBoxButton.OK, 
+                                                                                        System.Windows.MessageBox.Show(LocalizeUiText($"刷机完成！\n\n设备正在重启，请等待手机重启完成。"),
+                                            LocalizeUiText("小米线刷"),
+                                                          MessageBoxButton.OK,
                                                           MessageBoxImage.Information);
                                         }
                                     }
@@ -13098,9 +13183,9 @@ if (startXiaomiFlashButton != null)
                                     // 检测2>&1字样，提示重新进入fastboot
                                     if (args.Data.Contains("2>&1"))
                                     {
-                                        System.Windows.MessageBox.Show("检测到设备未正确进入Fastboot模式！\n\n请按以下步骤操作：\n1. 断开设备连接\n2. 重新进入Fastboot模式\n3. 连接设备后再点击开始线刷",
-                                                      "需要重新进入Fastboot模式", 
-                                                      MessageBoxButton.OK, 
+                                                                                System.Windows.MessageBox.Show(LocalizeUiText("检测到设备未正确进入Fastboot模式！\n\n请按以下步骤操作：\n1. 断开设备连接\n2. 重新进入Fastboot模式\n3. 连接设备后再点击开始线刷"),
+                                        LocalizeUiText("需要重新进入Fastboot模式"),
+                                                      MessageBoxButton.OK,
                                                       MessageBoxImage.Warning);
                                     }
                                     else
@@ -13113,17 +13198,17 @@ if (startXiaomiFlashButton != null)
                                             lowerData.Contains("失败") || lowerData.Contains("错误")))
                                         {
                                             hasShownFailureMessage = true;
-                                            System.Windows.MessageBox.Show($"线刷失败！\n\n错误信息：{args.Data}\n\n请检查设备连接状态、驱动程序或刷机包是否正确。",
-                                                          "小米线刷失败", 
+                                            System.Windows.MessageBox.Show(LocalizeUiText($"线刷失败！\n\n错误信息：{args.Data}\n\n请检查设备连接状态、驱动程序或刷机包是否正确。"),
+                                                          LocalizeUiText("小米线刷失败"),
                                                           MessageBoxButton.OK, 
                                                           MessageBoxImage.Error);
                                         }
                                         // 检测Rebooting字样，弹出刷机完成提示
                                         else if (lowerData.Contains("rebooting"))
                                         {
-                                            System.Windows.MessageBox.Show("刷机完成！\n\n设备正在重启，请等待手机重启完成。",
-                                                          "小米线刷完成", 
-                                                          MessageBoxButton.OK, 
+                                                                                        System.Windows.MessageBox.Show(LocalizeUiText("刷机完成！\n\n设备正在重启，请等待手机重启完成。"),
+                                            LocalizeUiText("小米线刷完成"),
+                                                          MessageBoxButton.OK,
                                                           MessageBoxImage.Information);
                                         }
                                     }
@@ -13630,6 +13715,8 @@ if (startXiaomiFlashButton != null)
         {
             var logTextBlock = this.FindName("LogTextBlock") as TextBlock;
             var logScrollViewer = this.FindName("LogScrollViewer") as ScrollViewer;
+            level = LocalizeUiText(level);
+            message = LocalizeUiText(message);
             
             if (logTextBlock != null)
             {
@@ -13965,7 +14052,7 @@ public partial class MainWindow : Window
                 }
                 catch (Exception ex)
                 {
-                    System.Windows.MessageBox.Show($"无法打开链接：{ex.Message}");
+                    System.Windows.MessageBox.Show(LocalizeUiText($"无法打开链接：{ex.Message}"));
                 }
             }
         }
@@ -15942,7 +16029,7 @@ public partial class MainWindow : Window
              {
                  FileTransferLogTextBox.Text += $"\n[{DateTime.Now:HH:mm:ss}] 重命名失败: {ex.Message}";
                  FileTransferLogTextBox.ScrollToEnd();
-                 System.Windows.MessageBox.Show(ex.Message, "重命名失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                 System.Windows.MessageBox.Show(ex.Message, LocalizeUiText("重命名失败"), MessageBoxButton.OK, MessageBoxImage.Error);
              }
              finally
              {
@@ -16002,7 +16089,7 @@ public partial class MainWindow : Window
              {
                  FileTransferLogTextBox.Text += $"\n[{DateTime.Now:HH:mm:ss}] 删除失败: {ex.Message}";
                  FileTransferLogTextBox.ScrollToEnd();
-                 System.Windows.MessageBox.Show(ex.Message, "删除失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                 System.Windows.MessageBox.Show(ex.Message, LocalizeUiText("删除失败"), MessageBoxButton.OK, MessageBoxImage.Error);
              }
              finally
              {
@@ -17709,6 +17796,7 @@ public partial class MainWindow : Window
             var logBox = this.FindName("SuperPackLogRichTextBox") as System.Windows.Controls.RichTextBox;
             void Log(string msg)
             {
+                msg = LocalizeUiText(msg ?? "");
                 if (logBox != null)
                 {
                     logBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {msg}\n");
@@ -17831,6 +17919,7 @@ public partial class MainWindow : Window
             var logBox = FindName("SuperPackLogRichTextBox") as System.Windows.Controls.RichTextBox;
             void Log(string m)
             {
+                m = LocalizeUiText(m ?? "");
                 if (logBox != null)
                 {
                     logBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {m}\n");
@@ -19209,7 +19298,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"解析小米线刷脚本时出错：{ex.Message}", "解析错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"解析小米线刷脚本时出错：{ex.Message}"), LocalizeUiText("解析错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
@@ -19857,6 +19946,7 @@ public partial class MainWindow : Window
 
         private void LogToFastboot(string message, string color = "Black")
         {
+            message = LocalizeUiText(message ?? "");
             Dispatcher.Invoke(() =>
             {
                 string normalizedMessage = Regex.Replace(message ?? string.Empty, @"^\[(Done|Flash|Prepare|Warning|Error)\]\s*", string.Empty, RegexOptions.IgnoreCase);
@@ -19880,7 +19970,8 @@ public partial class MainWindow : Window
                 AppendFastbootTimestamp(paragraph);
                 foreach ((string text, string color, bool emphasized) in segments)
                 {
-                    paragraph.Inlines.Add(new Run(text)
+                    string localized = LocalizeUiText(text ?? "");
+                    paragraph.Inlines.Add(new Run(localized)
                     {
                         Foreground = GetFastbootMessageBrush(color),
                         FontWeight = emphasized ? FontWeights.SemiBold : FontWeights.Normal
@@ -20272,12 +20363,12 @@ public partial class MainWindow : Window
                     }
                     else
                     {
-                        System.Windows.MessageBox.Show($"找不到文件: {checkFilePath}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                        System.Windows.MessageBox.Show(LocalizeUiText($"找不到文件: {checkFilePath}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                     }
                 }
                 catch (Exception ex)
                 {
-                    System.Windows.MessageBox.Show($"打开文件时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText($"打开文件时出错: {ex.Message}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 }
             }
         }
@@ -20304,7 +20395,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"打开链接时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"打开链接时出错: {ex.Message}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 AddLogMessage("错误", $"打开哔哩哔哩链接失败: {ex.Message}");
             }
         }
@@ -20325,7 +20416,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"打开链接时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"打开链接时出错: {ex.Message}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 AddLogMessage("错误", $"打开酷安链接失败: {ex.Message}");
             }
         }
@@ -20346,7 +20437,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"打开链接时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"打开链接时出错: {ex.Message}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 AddLogMessage("错误", $"打开GitHub链接失败: {ex.Message}");
             }
         }
@@ -20378,7 +20469,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"打开无线调试窗口时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"打开无线调试窗口时出错: {ex.Message}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 AddLogMessage("错误", $"打开无线调试窗口失败: {ex.Message}");
             }
         }
@@ -20447,7 +20538,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"打开链接时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"打开链接时出错: {ex.Message}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 AddLogMessage("错误", $"打开链接指南失败: {ex.Message}");
             }
         }
@@ -20543,6 +20634,7 @@ public partial class MainWindow : Window
 
         private void AppendAutorootLog(string message, string color = "Black")
         {
+            message = LocalizeUiText(message ?? "");
             if (Dispatcher.CheckAccess())
             {
                 var richTextBox = this.FindName("txtLog") as System.Windows.Controls.RichTextBox;
@@ -20633,7 +20725,7 @@ public partial class MainWindow : Window
             }
             catch (Exception ex)
             {
-                System.Windows.MessageBox.Show($"打开连接指南时出错: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"打开连接指南时出错: {ex.Message}"), LocalizeUiText("错误"), System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 AddLogMessage("错误", $"打开连接指南失败: {ex.Message}");
             }
         }
@@ -20691,6 +20783,9 @@ public partial class MainWindow : Window
                 Dispatcher.Invoke(() => AppendAutorootStage(title, detail));
                 return;
             }
+
+            title = LocalizeUiText(title ?? "");
+            detail = LocalizeUiText(detail ?? "");
 
             var richTextBox = this.FindName("txtLog") as System.Windows.Controls.RichTextBox;
             if (richTextBox == null) return;
@@ -21204,7 +21299,7 @@ public partial class MainWindow : Window
                 Dispatcher.Invoke(() =>
                 {
                     // 错误处理
-                    System.Windows.MessageBox.Show($"启动设备检测时发生错误: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText($"启动设备检测时发生错误: {ex.Message}"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                 });
             }
         }
@@ -21349,7 +21444,7 @@ public partial class MainWindow : Window
                 Dispatcher.Invoke(() =>
                 {
                     // 错误处理
-                    System.Windows.MessageBox.Show($"停止设备检测时发生错误: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(LocalizeUiText($"停止设备检测时发生错误: {ex.Message}"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
                 });
             }
         }
@@ -21503,7 +21598,7 @@ public partial class MainWindow : Window
             string dir = SuperScatterPathTextBox?.Text?.Trim() ?? "";
             if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
             {
-                System.Windows.MessageBox.Show("请先选择有效的散包路径！", "提示", MessageBoxButton.OK, MessageBoxImage.Warning);
+                                                System.Windows.MessageBox.Show(LocalizeUiText("请先选择有效的散包路径！"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -21631,14 +21726,14 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    System.Windows.MessageBox.Show("打包失败，请查看日志。", "失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                                        System.Windows.MessageBox.Show(LocalizeUiText("检测到设备未正确进入Fastboot模式！\n\n请按以下步骤操作：\n1. 断开设备连接\n2. 重新进入Fastboot模式\n3. 连接设备后再点击开始线刷"), LocalizeUiText("需要重新进入Fastboot模式"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     AppendSuperLog("打包失败！");
                 }
             }
             catch (Exception ex)
             {
                 AppendSuperLog($"[异常] {ex.Message}");
-                System.Windows.MessageBox.Show($"发生异常: {ex.Message}", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(LocalizeUiText($"发生异常: {ex.Message}"), LocalizeUiText("错误"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -21652,6 +21747,7 @@ public partial class MainWindow : Window
 
         private void AppendSuperLog(string msg)
         {
+            msg = LocalizeUiText(msg ?? "");
             if (SuperPackLogRichTextBox == null) return;
             
             Dispatcher.Invoke(() =>
