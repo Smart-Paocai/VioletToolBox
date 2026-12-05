@@ -4954,7 +4954,7 @@ namespace WpfApp1
                     "Black",
                     totalTasks.ToString(),
                     "Purple",
-                    LocalizeUiText(" 个分区任务."),
+                    LocalizeUiText(" 个分区任务。"),
                     "Black");
 
                 var abPlan = new OujiaFlashPlan(
@@ -9948,7 +9948,7 @@ namespace WpfApp1
                     LogStepEndOk();
 
                     LogToOugaFlash(
-                        $"总结刷写任务，售后包FastbootD阶段共 {imagesToFlash.Count} 个分区.");
+                        LocalizeUiText($"总结刷写任务，售后包FastbootD阶段共 {imagesToFlash.Count} 个分区."));
 
                     // 在FastbootD模式下刷写剩余分区（AB槽位都刷）
                     foreach (var (partitionName, filePath) in imagesToFlash)

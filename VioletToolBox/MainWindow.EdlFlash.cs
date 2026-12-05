@@ -2696,7 +2696,7 @@ namespace WpfApp1
 
                     if (stripped.StartsWith("__EDL_FLASH_BEGIN__|", StringComparison.OrdinalIgnoreCase))
                     {
-                        string prefix = stripped["__EDL_FLASH_BEGIN__|".Length..].Trim();
+                        string prefix = LocalizeUiText(stripped["__EDL_FLASH_BEGIN__|".Length..].Trim());
                         BeginEdlFlashPartitionLine(prefix);
                         continue;
                     }
@@ -2945,7 +2945,7 @@ namespace WpfApp1
             FlowDocument doc = EnsureEdlLogDocument();
             var paragraph = CreateEdlLogParagraph();
             AppendEdlTimestamp(paragraph);
-            paragraph.Inlines.Add(new Run($"连接串口{portName}...") { Foreground = EdlLogBodyBrush });
+            paragraph.Inlines.Add(new Run(LocalizeUiText($"连接串口{portName}...")) { Foreground = EdlLogBodyBrush });
             doc.Blocks.Add(paragraph);
 
             const int maxLines = 2000;
