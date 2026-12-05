@@ -367,7 +367,7 @@ namespace WpfApp1
             _edlBuiltInLoaderOptions.Clear();
             EdlBuiltInLoaderComboBox.ItemsSource = _edlBuiltInLoaderOptions;
             EdlBuiltInLoaderComboBox.SelectedIndex = -1;
-            EdlBuiltInLoaderComboBox.Text = "加载云端引导...";
+            EdlBuiltInLoaderComboBox.Text = LocalizeUiText("加载云端引导...");
         }
 
         private void StartEdlCloudLoaderRefresh()
@@ -425,7 +425,7 @@ namespace WpfApp1
                         if (EdlBuiltInLoaderComboBox != null)
                         {
                             EdlBuiltInLoaderComboBox.SelectedIndex = -1;
-                            EdlBuiltInLoaderComboBox.Text = "云端引导加载失败";
+                            EdlBuiltInLoaderComboBox.Text = LocalizeUiText("云端引导加载失败");
                         }
                     });
                     return;
@@ -467,7 +467,7 @@ namespace WpfApp1
                     if (EdlBuiltInLoaderComboBox != null)
                     {
                         EdlBuiltInLoaderComboBox.SelectedIndex = -1;
-                        EdlBuiltInLoaderComboBox.Text = "云端引导加载失败";
+                        EdlBuiltInLoaderComboBox.Text = LocalizeUiText("云端引导加载失败");
                     }
                 });
             }
@@ -1054,7 +1054,7 @@ namespace WpfApp1
                 await WaitForEdlPortBeforeCloudLoaderDownloadAsync().ConfigureAwait(true);
             LogEdlMessage("请求服务器...", null);
             LogEdlMessage($"下载云端引导: {option.DisplayName}", null);
-            UpdateEdlCurrentPartitionText($"下载云端引导: {option.DisplayName}");
+            UpdateEdlCurrentPartitionText(LocalizeUiText("下载云端引导: {option.DisplayName}"));
             UpdateEdlSpeedText("0.00 B/s");
             UpdateEdlProgress(0);
 
@@ -1426,7 +1426,7 @@ namespace WpfApp1
             {
                 if (!await IsPortReadyAsync(candidate).ConfigureAwait(true))
                 {
-                    AppendEdlNativeLog($"[PORT-WAIT] {candidate} 已枚举但暂时被占用，150ms 后确认一次");
+                    AppendEdlNativeLog(LocalizeUiText("[PORT-WAIT] {candidate} 已枚举但暂时被占用，150ms 后确认一次"));
                     await Task.Delay(150).ConfigureAwait(true);
                     _edlEngine?.ThrowIfStopRequested();
                     if (!await IsPortReadyAsync(candidate).ConfigureAwait(true))
@@ -1463,7 +1463,7 @@ namespace WpfApp1
                 if (remainingSeconds != lastRemainingSeconds)
                 {
                     lastRemainingSeconds = remainingSeconds;
-                    UpdateEdlSpeedText($"等待端口...{remainingSeconds}s");
+                    UpdateEdlSpeedText(LocalizeUiText("等待端口...{remainingSeconds}s"));
                 }
                 await Task.Delay(Math.Min(500, remainingMs)).ConfigureAwait(true);
                 _edlEngine?.ThrowIfStopRequested();
@@ -1721,7 +1721,7 @@ namespace WpfApp1
 
             using var dlg = new System.Windows.Forms.FolderBrowserDialog
             {
-                Description = "选择GPT备份保存目录",
+                Description = LocalizeUiText("选择GPT备份保存目录"),
                 UseDescriptionForTitle = true,
                 ShowNewFolderButton = true
             };
@@ -1777,7 +1777,7 @@ namespace WpfApp1
 
             using var dlg = new System.Windows.Forms.FolderBrowserDialog
             {
-                Description = "选择基带指纹备份保存目录",
+                Description = LocalizeUiText("选择基带指纹备份保存目录"),
                 UseDescriptionForTitle = true,
                 ShowNewFolderButton = true
             };
@@ -1926,7 +1926,7 @@ namespace WpfApp1
         {
             var dialog = new Window
             {
-                Title = "槽位管理",
+                Title = LocalizeUiText("槽位管理"),
                 Owner = this,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ResizeMode = ResizeMode.NoResize,
@@ -1942,7 +1942,7 @@ namespace WpfApp1
 
             root.Children.Add(new TextBlock
             {
-                Text = "设备启动槽位",
+                Text = LocalizeUiText("设备启动槽位"),
                 FontSize = 14,
                 FontWeight = FontWeights.Bold,
                 Margin = new Thickness(0, 0, 0, 10)
@@ -1961,13 +1961,13 @@ namespace WpfApp1
             statusGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var currentSlotLabel = new TextBlock
             {
-                Text = "当前槽位",
+                Text = LocalizeUiText("当前槽位"),
                 FontSize = 13,
                 VerticalAlignment = VerticalAlignment.Center
             };
             var currentSlotValue = new TextBlock
             {
-                Text = "未读取",
+                Text = LocalizeUiText("未读取"),
                 FontSize = 20,
                 FontWeight = FontWeights.Bold,
                 Foreground = System.Windows.Media.Brushes.Gray,
@@ -1982,7 +1982,7 @@ namespace WpfApp1
 
             var operationStatus = new TextBlock
             {
-                Text = "请先读取设备当前槽位",
+                Text = LocalizeUiText("请先读取设备当前槽位"),
                 Foreground = System.Windows.Media.Brushes.DimGray,
                 Margin = new Thickness(0, 0, 0, 8)
             };
@@ -1999,7 +1999,7 @@ namespace WpfApp1
 
             var readButton = new System.Windows.Controls.Button
             {
-                Content = "读取当前槽位",
+                Content = LocalizeUiText("读取当前槽位"),
                 Height = 34,
                 Margin = new Thickness(0, 0, 0, 10)
             };
@@ -2014,13 +2014,13 @@ namespace WpfApp1
             switchPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             var switchToAButton = new System.Windows.Controls.Button
             {
-                Content = "切换至 A 槽位",
+                Content = LocalizeUiText("切换至 A 槽位"),
                 Height = 36,
                 IsEnabled = false
             };
             var switchToBButton = new System.Windows.Controls.Button
             {
-                Content = "切换至 B 槽位",
+                Content = LocalizeUiText("切换至 B 槽位"),
                 Height = 36,
                 IsEnabled = false
             };
@@ -2031,7 +2031,7 @@ namespace WpfApp1
 
             root.Children.Add(new TextBlock
             {
-                Text = "切换操作会修改所有 LUN 的主 GPT，请确认引导与设备匹配。",
+                Text = LocalizeUiText("切换操作会修改所有 LUN 的主 GPT，请确认引导与设备匹配。"),
                 Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 40, 40)),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 14)
@@ -2044,7 +2044,7 @@ namespace WpfApp1
             };
             var closeButton = new System.Windows.Controls.Button
             {
-                Content = "关闭",
+                Content = LocalizeUiText("关闭"),
                 Width = 82,
                 Height = 30,
                 IsCancel = true
@@ -2077,20 +2077,20 @@ namespace WpfApp1
             async Task ReadCurrentSlotAsync()
             {
                 isBusy = true;
-                operationStatus.Text = "正在读取当前槽位...";
+                operationStatus.Text = LocalizeUiText("正在读取当前槽位...");
                 operationStatus.Foreground = System.Windows.Media.Brushes.DimGray;
                 RefreshSlotControls();
                 try
                 {
                     string slot = await ExecuteEdlSlotOperationAsync(engine => engine.ReadCurrentSlot()).ConfigureAwait(true);
                     SetCurrentSlot(slot);
-                    operationStatus.Text = $"当前设备正在使用 {slot.ToUpperInvariant()} 槽位";
+                    operationStatus.Text = LocalizeUiText($"当前设备正在使用 {slot.ToUpperInvariant()} 槽位");
                     operationStatus.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 128, 0));
                 }
                 catch (Exception ex)
                 {
                     currentSlot = null;
-                    currentSlotValue.Text = "读取失败";
+                    currentSlotValue.Text = LocalizeUiText("读取失败");
                     currentSlotValue.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 40, 40));
                     operationStatus.Text = ex.Message;
                     operationStatus.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 40, 40));
@@ -2106,7 +2106,7 @@ namespace WpfApp1
             async Task SwitchSlotAsync(string targetSlot)
             {
                 isBusy = true;
-                operationStatus.Text = $"正在切换至 {targetSlot.ToUpperInvariant()} 槽位...";
+                operationStatus.Text = LocalizeUiText($"正在切换至 {targetSlot.ToUpperInvariant()} 槽位...");
                 operationStatus.Foreground = System.Windows.Media.Brushes.DimGray;
                 RefreshSlotControls();
                 try
@@ -2117,7 +2117,7 @@ namespace WpfApp1
                         return targetSlot;
                     }).ConfigureAwait(true);
                     SetCurrentSlot(switchedSlot);
-                    operationStatus.Text = $"槽位切换完成，当前为 {switchedSlot.ToUpperInvariant()} 槽位";
+                    operationStatus.Text = LocalizeUiText($"槽位切换完成，当前为 {switchedSlot.ToUpperInvariant()} 槽位");
                     operationStatus.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 128, 0));
                 }
                 catch (Exception ex)
@@ -2190,7 +2190,7 @@ namespace WpfApp1
                 return;
             if (_edlPartitions.Count == 0)
             {
-                System.Windows.MessageBox.Show("请先读取分区表。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("请先读取分区表。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -2201,7 +2201,7 @@ namespace WpfApp1
                 .ToList();
             if (availableLuns.Count == 0)
             {
-                System.Windows.MessageBox.Show("当前分区表中未识别到 LUN。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("当前分区表中未识别到 LUN。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -2249,7 +2249,7 @@ namespace WpfApp1
             var selectedLuns = new List<int>();
             var dialog = new Window
             {
-                Title = "格式化LUN",
+                Title = LocalizeUiText("格式化LUN"),
                 Owner = this,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ResizeMode = ResizeMode.NoResize,
@@ -2265,7 +2265,7 @@ namespace WpfApp1
 
             root.Children.Add(new TextBlock
             {
-                Text = "此操作将清零所选 LUN 内所有分区的头部，并擦除主、备 GPT。此操作为高危操作，请提前备份重要分区！",
+                Text = LocalizeUiText("此操作将清零所选 LUN 内所有分区的头部，并擦除主、备 GPT。此操作为高危操作，请提前备份重要分区！"),
                 Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 40, 40)),
                 FontWeight = FontWeights.Bold,
                 TextWrapping = TextWrapping.Wrap,
@@ -2297,7 +2297,7 @@ namespace WpfApp1
 
             var okButton = new System.Windows.Controls.Button
             {
-                Content = "确认",
+                Content = LocalizeUiText("确认"),
                 Width = 82,
                 Height = 30,
                 Margin = new Thickness(0, 0, 8, 0),
@@ -2312,7 +2312,7 @@ namespace WpfApp1
                     .ToList();
                 if (chosen.Count == 0)
                 {
-                    System.Windows.MessageBox.Show(dialog, "请至少选择一个 LUN。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    System.Windows.MessageBox.Show(dialog, LocalizeUiText("请至少选择一个 LUN。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
@@ -2322,7 +2322,7 @@ namespace WpfApp1
 
             var cancelButton = new System.Windows.Controls.Button
             {
-                Content = "取消",
+                Content = LocalizeUiText("取消"),
                 Width = 82,
                 Height = 30,
                 IsCancel = true
@@ -2676,6 +2676,7 @@ namespace WpfApp1
 
         private void LogEdlMessage(string message, string? level)
         {
+            message = LocalizeUiText(message ?? "");
             Dispatcher.Invoke(() =>
             {
                 if (EdlLogTextBox == null)
@@ -2778,7 +2779,7 @@ namespace WpfApp1
             var title = CreateEdlLogParagraph();
             title.Margin = new Thickness(0, 6, 0, 0.5);
             AppendEdlTimestamp(title);
-            title.Inlines.Add(new Run("设备版本信息")
+            title.Inlines.Add(new Run(LocalizeUiText("设备版本信息"))
             {
                 Foreground = EdlLogActionBrush,
                 FontWeight = FontWeights.SemiBold
@@ -2885,7 +2886,7 @@ namespace WpfApp1
             {
                 Margin = new Thickness(18, 4, 0, 7)
             };
-            paragraph.Inlines.Add(new Run("读取完成")
+            paragraph.Inlines.Add(new Run(LocalizeUiText("读取完成"))
             {
                 Foreground = EdlLogSuccessBrush,
                 FontWeight = FontWeights.SemiBold
@@ -3003,7 +3004,7 @@ namespace WpfApp1
             if (IsEdlNoiseLine(stripped, effectiveLevel))
                 yield break;
 
-            yield return (stripped, effectiveLevel);
+            yield return (LocalizeUiText(stripped), effectiveLevel);
         }
 
         private static string StripExternalLogPrefix(string line)
@@ -3273,7 +3274,7 @@ namespace WpfApp1
             else if (normalized.StartsWith("设备连接：", StringComparison.OrdinalIgnoreCase))
             {
                 string mode = normalized["设备连接：".Length..].Trim();
-                p.Inlines.Add(new Run("设备连接：") { Foreground = EdlLogBodyBrush });
+                p.Inlines.Add(new Run(LocalizeUiText("设备连接：")) { Foreground = EdlLogBodyBrush });
                 p.Inlines.Add(new Run(mode)
                 {
                     Foreground = EdlLogActionBrush,
@@ -3801,7 +3802,7 @@ namespace WpfApp1
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
                 Filter = "Programmer (*.mbn;*.elf;*.melf;*.xml)|*.mbn;*.elf;*.melf;*.xml|All files (*.*)|*.*",
-                Title = "选择引导文件"
+                Title = LocalizeUiText("选择引导文件")
             };
             if (dlg.ShowDialog(this) == true)
                 EdlLoaderTextBox.Text = dlg.FileName;
@@ -3935,7 +3936,7 @@ namespace WpfApp1
             string message = ex.Message ?? "";
             if (!message.StartsWith(EdlLoaderSendTimeoutPrefix, StringComparison.Ordinal))
                 return false;
-            logText = "发送引导超时，请重新进入9008后重试...";
+            logText = System.Windows.Application.Current is { MainWindow: MainWindow mw } ? mw.LocalizeUiText("发送引导超时，请重新进入9008后重试...") : "发送引导超时，请重新进入9008后重试...";
             return true;
         }
 
@@ -4037,7 +4038,7 @@ namespace WpfApp1
             {
                 EdlStopOperationButton.Visibility = operationRunning ? Visibility.Visible : Visibility.Collapsed;
                 EdlStopOperationButton.IsEnabled = operationRunning;
-                EdlStopOperationButton.Content = "停止操作";
+                EdlStopOperationButton.Content = LocalizeUiText("停止操作");
             }
         }
 
@@ -4049,7 +4050,7 @@ namespace WpfApp1
             if (EdlStopOperationButton != null)
             {
                 EdlStopOperationButton.IsEnabled = false;
-                EdlStopOperationButton.Content = "正在停止...";
+                EdlStopOperationButton.Content = LocalizeUiText("正在停止...");
             }
             LogEdlMessage("已请求停止，当前分区完成后将结束操作。", "warn");
         }
@@ -4124,7 +4125,7 @@ namespace WpfApp1
                 // 执行重启到系统的逻辑
                 if (_edlEngine == null || _edlEngine.FirehoseServer == null)
                 {
-                    System.Windows.MessageBox.Show("请先连接设备并执行一次操作。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                    System.Windows.MessageBox.Show(LocalizeUiText("请先连接设备并执行一次操作。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                     // 重置选择
                     EdlResetComboBox.SelectedIndex = -1;
                     return;
@@ -4611,12 +4612,12 @@ namespace WpfApp1
                 return;
             if (_edlPartitions.Count == 0)
             {
-                System.Windows.MessageBox.Show("请先读取分区表。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("请先读取分区表。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             using var dlg = new System.Windows.Forms.FolderBrowserDialog
             {
-                Description = "选择分区导出目录",
+                Description = LocalizeUiText("选择分区导出目录"),
                 UseDescriptionForTitle = true,
                 ShowNewFolderButton = true
             };
@@ -4640,7 +4641,7 @@ namespace WpfApp1
             var selected = _edlPartitions.Where(p => p.IsSelected).Select(p => p.Model).ToList();
             if (selected.Count == 0)
             {
-                System.Windows.MessageBox.Show("请勾选要读取的分区。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("请勾选要读取的分区。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             bool generateProgram = EdlGenerateProgramCheckBox.IsChecked == true;
@@ -4671,7 +4672,7 @@ namespace WpfApp1
                 return;
             if (_edlPartitions.Count == 0)
             {
-                System.Windows.MessageBox.Show("请先读取分区表或加载刷机包。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("请先读取分区表或加载刷机包。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             string programPath = _edlFlashPackDir ?? "";
@@ -4837,16 +4838,16 @@ namespace WpfApp1
                 return;
             if (_edlPartitions.Count == 0)
             {
-                System.Windows.MessageBox.Show("请先读取分区表。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("请先读取分区表。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             var selected = _edlPartitions.Where(p => p.IsSelected).Select(p => p.Model).ToList();
             if (selected.Count == 0)
             {
-                System.Windows.MessageBox.Show("请勾选要擦除的分区。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Windows.MessageBox.Show(LocalizeUiText("请勾选要擦除的分区。"), LocalizeUiText("提示"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            if (System.Windows.MessageBox.Show("确定要擦除选中的分区吗？", "确认", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            if (System.Windows.MessageBox.Show(LocalizeUiText("确定要擦除选中的分区吗？"), LocalizeUiText("确认"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
             string loaderPath = EdlLoaderTextBox.Text;
             bool sendLoader = EdlSendLoaderCheckBox.IsChecked == true;

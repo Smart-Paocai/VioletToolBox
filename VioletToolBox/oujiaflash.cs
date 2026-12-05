@@ -86,7 +86,7 @@ namespace WpfApp1
             {
                 var partitionList = new List<PartitionInfo>();
                 
-                AppendOugaFlashParagraphLog("开始解析提取的分区文件...");
+                AppendOugaFlashParagraphLog(LocalizeUiText("开始解析提取的分区文件..."));
                 OugaFlashLogTextBox.ScrollToEnd();
                 
                 foreach (string partitionName in partitionNames)
@@ -122,11 +122,11 @@ namespace WpfApp1
                         
                         partitionList.Add(partitionInfo);
                         
-                        AppendOugaFlashParagraphLog($"找到分区文件: {partitionName} ({fileSize})");
+                        AppendOugaFlashParagraphLog(LocalizeUiText($"找到分区文件: {partitionName} ({fileSize})"));
                     }
                     else
                     {
-                        AppendOugaFlashParagraphLog($"警告: 未找到分区文件: {partitionName}", "Yellow");
+                        AppendOugaFlashParagraphLog(LocalizeUiText($"警告: 未找到分区文件: {partitionName}"), "Yellow");
                     }
                 }
                 
@@ -154,12 +154,12 @@ namespace WpfApp1
                     }
                 });
                 
-                AppendOugaFlashParagraphLog($"分区文件解析完成，共找到 {partitionList.Count} 个分区文件", "Green");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"分区文件解析完成，共找到 {partitionList.Count} 个分区文件"), "Green");
                 OugaFlashLogTextBox.ScrollToEnd();
             }
             catch (Exception ex)
             {
-                AppendOugaFlashParagraphLog($"解析分区文件时发生错误: {ex.Message}", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"解析分区文件时发生错误: {ex.Message}"), "Red");
                 OugaFlashLogTextBox.ScrollToEnd();
             }
         }
@@ -265,7 +265,7 @@ namespace WpfApp1
                 if (selectedContent == "云解包方案-从云端提取线刷文件")
                 {
                     // 当选择云解包方案时，显示提示信息
-                    AppendOugaFlashParagraphLog("已选择云解包方案，点击提取分区按钮开始云端解包", "Blue");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("已选择云解包方案，点击提取分区按钮开始云端解包"), "Blue");
                     OugaFlashLogTextBox.ScrollToEnd();
                 }
             }
@@ -356,8 +356,8 @@ namespace WpfApp1
                     .ToList();
 
                 AppendOugaFlashParagraphLog(startMessage);
-                AppendOugaFlashParagraphLog($"源文件: {sourceInput}");
-                AppendOugaFlashParagraphLog($"输出目录: {outputPath}");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"源文件: {sourceInput}"));
+                AppendOugaFlashParagraphLog(LocalizeUiText($"输出目录: {outputPath}"));
 
                 ShowProgressBar();
                 ResetProgressBar();
@@ -399,7 +399,7 @@ namespace WpfApp1
 
                 foreach (string missing in missingPartitions)
                 {
-                    AppendOugaFlashParagraphLog($"警告: 未找到分区 '{missing}'，可能该ROM中不包含此分区", "Yellow");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"警告: 未找到分区 '{missing}'，可能该ROM中不包含此分区"), "Yellow");
                 }
 
                 if (matchedPartitions.Count == 0)
@@ -408,11 +408,11 @@ namespace WpfApp1
                     return new List<string>();
                 }
 
-                AppendOugaFlashParagraphLog($"本次将提取 {matchedPartitions.Count} 个分区: {string.Join(", ", matchedPartitions)}");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"本次将提取 {matchedPartitions.Count} 个分区: {string.Join(", ", matchedPartitions)}"));
 
                 if (payloadCtx.Reader is Payload_Dumper_C_.Core.ZipPayloadLazyReader lazy && !lazy.IsExtracted)
                 {
-                    AppendOugaFlashParagraphLog("正在预解压 payload.bin...");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("正在预解压 payload.bin..."));
                     var unzipProgress = new Progress<double>(p =>
                     {
                         UpdateProgressBarValue(p);
@@ -476,19 +476,19 @@ namespace WpfApp1
                 string binUrl = (BinUrlTextBox.Text ?? string.Empty).Trim().Trim('`');
                 if (string.IsNullOrEmpty(binUrl) || binUrl == "全量包链接 or Payload.bin路径...")
                 {
-                    AppendOugaFlashParagraphLog("错误: 请输入有效的全量包链接或Payload.bin路径", "Red");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请输入有效的全量包链接或Payload.bin路径"), "Red");
                     return;
                 }
 
                 var folderDialog = new System.Windows.Forms.FolderBrowserDialog()
                 {
-                    Description = "选择云解包文件的保存路径",
+                    Description = LocalizeUiText("选择云解包文件的保存路径"),
                     ShowNewFolderButton = true
                 };
 
                 if (folderDialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
                 {
-                    AppendOugaFlashParagraphLog("用户取消了文件夹选择", "Yellow");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("用户取消了文件夹选择"), "Yellow");
                     return;
                 }
 
@@ -511,7 +511,7 @@ namespace WpfApp1
 
                 string jsonContent = System.Text.Json.JsonSerializer.Serialize(partitionInfo, new JsonSerializerOptions { WriteIndented = true });
                 await File.WriteAllTextAsync(partitionsInfoPath, jsonContent);
-                AppendOugaFlashParagraphLog($"分区信息已保存到 {partitionsInfoPath}");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"分区信息已保存到 {partitionsInfoPath}"));
 
                 var extractedPartitions = await ExtractPartitionsWithPayloadProcessingAsync(
                     binUrl,
@@ -521,14 +521,14 @@ namespace WpfApp1
 
                 if (extractedPartitions.Count > 0)
                 {
-                    AppendOugaFlashParagraphLog($"云解包完成！所有分区已提取到: {outputPath}", "Green");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"云解包完成！所有分区已提取到: {outputPath}"), "Green");
                     await LoadExtractedPartitionsToDataGrid(outputPath, extractedPartitions.ToArray());
                     FolderPathTextBox.Text = outputPath;
                 }
             }
             catch (Exception ex)
             {
-                AppendOugaFlashParagraphLog($"云解包过程中发生错误: {ex.Message}", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"云解包过程中发生错误: {ex.Message}"), "Red");
             }
         }
 
@@ -558,14 +558,14 @@ namespace WpfApp1
 
             if (!_isOugaFlashTaskRunning)
             {
-                LogToOugaFlash("当前无可停止的任务", "Orange");
+                LogToOugaFlash(LocalizeUiText("当前无可停止的任务"), "Orange");
                 e.Handled = true;
                 return;
             }
 
             if (_ougaFlashStopRequested)
             {
-                LogToOugaFlash("已收到停止请求，将在当前分区刷入完成后结束任务", "Orange");
+                LogToOugaFlash(LocalizeUiText("已收到停止请求，将在当前分区刷入完成后结束任务"), "Orange");
                 e.Handled = true;
                 return;
             }
@@ -596,7 +596,7 @@ namespace WpfApp1
                 return false;
             }
 
-            LogToOugaFlash("已停止任务", "Orange");
+            LogToOugaFlash(LocalizeUiText("已停止任务"), "Orange");
             MarkOujiaFlashStopped();
             return true;
         }
@@ -639,7 +639,8 @@ namespace WpfApp1
         string text,
         string color,
         bool emphasized = false,
-        bool recognizeOperationTag = false)
+        bool recognizeOperationTag = false,
+        bool localize = false)
     {
         string value = text ?? string.Empty;
         if (recognizeOperationTag)
@@ -653,7 +654,13 @@ namespace WpfApp1
                     FontWeight = FontWeights.SemiBold
                 });
                 value = tagMatch.Groups["body"].Value;
-            }
+        }
+        }
+
+                        if (localize &&
+            System.Windows.Application.Current is { MainWindow: MainWindow mainWindow })
+        {
+            value = mainWindow.LocalizeUiText(value);
         }
 
         paragraph.Inlines.Add(new Run(value)
@@ -671,7 +678,7 @@ namespace WpfApp1
             return;
         }
 
-        var lines = (message ?? string.Empty).Replace("\r\n", "\n").Split('\n');
+        var lines = (LocalizeUiText(message ?? string.Empty) ?? string.Empty).Replace("\r\n", "\n").Split('\n');
         foreach (var line in lines)
         {
             var paragraph = CreateOugaFlashLogParagraph();
@@ -764,6 +771,8 @@ namespace WpfApp1
             return;
         }
 
+        text = LocalizeUiText(text);
+
         var paragraph = _ougaPayloadPendingExtractLine;
         if (paragraph is null)
         {
@@ -790,13 +799,13 @@ namespace WpfApp1
             // 验证Payload文件路径
             if (string.IsNullOrEmpty(payloadFilePath) || payloadFilePath == "请选择Payload.bin文件或全量包Zip文件...")
             {
-                AppendOugaFlashParagraphLog("错误: 请先选择Payload.bin文件或全量包Zip文件", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请先选择Payload.bin文件或全量包Zip文件"), "Red");
                 return;
             }
             
             if (!File.Exists(payloadFilePath))
             {
-                AppendOugaFlashParagraphLog($"错误: Payload文件不存在: {payloadFilePath}", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"错误: Payload文件不存在: {payloadFilePath}"), "Red");
                 return;
             }
             
@@ -806,7 +815,7 @@ namespace WpfApp1
             // 验证输出目录路径
             if (string.IsNullOrEmpty(outputPath) || outputPath == "请选择解包好的文件夹或解包输出路径...")
             {
-                AppendOugaFlashParagraphLog("错误: 请先选择解包输出目录", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请先选择解包输出目录"), "Red");
                 return;
             }
             
@@ -819,7 +828,7 @@ namespace WpfApp1
                 }
                 catch (Exception ex)
                 {
-                    AppendOugaFlashParagraphLog($"错误: 无法创建输出目录: {ex.Message}", "Red");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"错误: 无法创建输出目录: {ex.Message}"), "Red");
                     return;
                 }
             }
@@ -830,22 +839,22 @@ namespace WpfApp1
             {
                 // 显示警告对话框
                 MessageBoxResult result = System.Windows.MessageBox.Show(
-                    $"警告：目标磁盘可用空间仅有 {availableSpaceGB} GB，建议预留 20 GB 以上的磁盘空间\n\n" +
-                    "继续解包可能导致解包不完全，存在变砖风险。\n\n" +
-                    "建议清理磁盘空间后再进行解包操作。\n\n" +
-                    "是否仍要继续解包？",
-                    "磁盘空间不足警告",
+                    LocalizeUiText($"警告：目标磁盘可用空间仅有 {availableSpaceGB} GB，建议预留 20 GB 以上的磁盘空间\n\n") +
+                    LocalizeUiText("继续解包可能导致解包不完全，存在变砖风险。\n\n") +
+                    LocalizeUiText("建议清理磁盘空间后再进行解包操作。\n\n") +
+                    LocalizeUiText("是否仍要继续解包？"),
+                    LocalizeUiText("磁盘空间不足警告"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
                 
                 if (result == MessageBoxResult.No)
                 {
-                    AppendOugaFlashParagraphLog("用户取消解包操作（磁盘空间不足）", "Yellow");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("用户取消解包操作（磁盘空间不足）"), "Yellow");
                     return;
                 }
                 else
                 {
-                    AppendOugaFlashParagraphLog("警告: 磁盘空间不足但用户选择继续解包", "Yellow");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("警告: 磁盘空间不足但用户选择继续解包"), "Yellow");
                 }
             }
             
@@ -860,9 +869,9 @@ namespace WpfApp1
             }
 
             // 在日志窗口显示开始信息
-            AppendOugaFlashParagraphLog("开始解包，输出将实时显示在日志窗口中。");
-            AppendOugaFlashParagraphLog($"源文件: {payloadFilePath}");
-            AppendOugaFlashParagraphLog($"输出目录: {outputPath}");
+            AppendOugaFlashParagraphLog(LocalizeUiText("开始解包，输出将实时显示在日志窗口中。"));
+            AppendOugaFlashParagraphLog(LocalizeUiText($"源文件: {payloadFilePath}"));
+            AppendOugaFlashParagraphLog(LocalizeUiText($"输出目录: {outputPath}"));
 
             ShowProgressBar();
             ResetProgressBar();
@@ -895,15 +904,15 @@ namespace WpfApp1
 
             if (partitions.Count == 0)
             {
-                AppendOugaFlashParagraphLog("未读取到任何可解包分区", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText("未读取到任何可解包分区"), "Red");
                 return;
             }
 
-            AppendOugaFlashParagraphLog($"发现 {partitions.Count} 个分区: {string.Join(", ", partitions)}", "Green");
+            AppendOugaFlashParagraphLog(LocalizeUiText($"发现 {partitions.Count} 个分区: {string.Join(", ", partitions)}"), "Green");
 
             if (payloadCtx.Reader is Payload_Dumper_C_.Core.ZipPayloadLazyReader lazy && !lazy.IsExtracted)
             {
-                AppendOugaFlashParagraphLog("正在预解压 payload.bin...");
+                AppendOugaFlashParagraphLog(LocalizeUiText("正在预解压 payload.bin..."));
                 var unzipProgress = new Progress<double>(p =>
                 {
                     UpdateProgressBarValue(p);
@@ -913,7 +922,7 @@ namespace WpfApp1
                 ResetProgressBar();
             }
 
-            AppendOugaFlashParagraphLog("开始解包分区...");
+            AppendOugaFlashParagraphLog(LocalizeUiText("开始解包分区..."));
             UpdateTransferRateText("解包中...");
 
             var progress = new Progress<(long DoneOps, long TotalOps)>(p =>
@@ -940,8 +949,8 @@ namespace WpfApp1
 
             UpdateProgressBarValue(100);
             UpdateTransferRateText("完成");
-            AppendOugaFlashParagraphLog("Payload解包成功！", "Green");
-            AppendOugaFlashParagraphLog($"解包完成，文件保存在: {outputPath}", "Green");
+            AppendOugaFlashParagraphLog(LocalizeUiText("Payload解包成功！"), "Green");
+            AppendOugaFlashParagraphLog(LocalizeUiText($"解包完成，文件保存在: {outputPath}"), "Green");
             Dispatcher.Invoke(() =>
             {
                 FolderPathTextBox.Text = outputPath;
@@ -951,7 +960,7 @@ namespace WpfApp1
         catch (Exception ex)
         {
             AppendOugaFlashExtractFail("失败");
-            AppendOugaFlashParagraphLog($"Payload解包过程中发生异常: {ex.Message}", "Red");
+            AppendOugaFlashParagraphLog(LocalizeUiText($"Payload解包过程中发生异常: {ex.Message}"), "Red");
         }
         finally
         {
@@ -1203,7 +1212,7 @@ namespace WpfApp1
 
                 if (OugaFlashLogTextBox != null)
                 {
-                    AppendOugaFlashParagraphLog($"已加载 {partitions.Count} 个镜像文件", "Green");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"已加载 {partitions.Count} 个镜像文件"), "Green");
                     OugaFlashLogTextBox.ScrollToEnd();
                 }
             }
@@ -1229,7 +1238,7 @@ namespace WpfApp1
                 if (!System.IO.Directory.Exists(System.IO.Path.Combine(selectedPath, "IMAGES")) ||
                     !System.IO.Directory.Exists(System.IO.Path.Combine(selectedPath, "RADIO")))
                 {
-                    LogToOugaFlash("蜡笔，这不是一个散包文件夹哦！", "Red");
+                    LogToOugaFlash(LocalizeUiText("蜡笔，这不是一个散包文件夹哦！"), "Red");
                     return;
                 }
 
@@ -1265,7 +1274,7 @@ namespace WpfApp1
                         if (!System.IO.Directory.Exists(System.IO.Path.Combine(path, "IMAGES")) ||
                             !System.IO.Directory.Exists(System.IO.Path.Combine(path, "RADIO")))
                         {
-                            LogToOugaFlash("蜡笔，这不是一个散包文件夹哦！", "Red");
+                            LogToOugaFlash(LocalizeUiText("蜡笔，这不是一个散包文件夹哦！"), "Red");
                             return;
                         }
 
@@ -1656,7 +1665,7 @@ namespace WpfApp1
         {
             if (_isOugaFlashTaskRunning)
             {
-                LogToOugaFlash("当前已有欧加线刷任务正在运行", "Orange");
+                LogToOugaFlash(LocalizeUiText("当前已有欧加线刷任务正在运行"), "Orange");
                 return;
             }
 
@@ -1762,13 +1771,13 @@ namespace WpfApp1
                 OugaPartitionTableDataGrid.IsEnabled = false;
                 _flashElapsedTimer?.Stop();
                 _flashStartTime = DateTime.UtcNow;
-                FlashElapsedText = "耗时00:00";
+                                FlashElapsedText = LocalizeUiText("耗时00:00");
                 _flashElapsedTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
                 _flashElapsedTimer.Tick += (s, args) =>
                 {
                     var elapsed = DateTime.UtcNow - _flashStartTime;
                     if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
-                    FlashElapsedText = $"耗时{(int)elapsed.TotalMinutes:D2}:{elapsed.Seconds:D2}";
+                                        FlashElapsedText = LocalizeUiText($"耗时{(int)elapsed.TotalMinutes:D2}:{elapsed.Seconds:D2}");
                 };
                 _flashElapsedTimer.Start();
 
@@ -1780,7 +1789,7 @@ namespace WpfApp1
                 else
                 {
                     LogStepEndError();
-                    MarkOujiaFlashFailure("停止主页异步设备检测", fatal: true);
+                    MarkOujiaFlashFailure(LocalizeUiText("停止主页异步设备检测"), fatal: true);
                     return;
                 }
 
@@ -1804,7 +1813,7 @@ namespace WpfApp1
             }
             catch (Exception ex)
             {
-                MarkOujiaFlashFailure("线刷流程异常", ex.Message, fatal: true);
+                MarkOujiaFlashFailure(LocalizeUiText("线刷流程异常"), ex.Message, fatal: true);
                 LogToOugaFlash($"线刷过程中发生错误：{ex.Message}", "Red");
                 ResetProgressBar();
             }
@@ -1833,7 +1842,7 @@ namespace WpfApp1
                     catch (Exception ex)
                     {
                         LogStepEndError();
-                        LogToOugaFlash($"恢复设备检测失败：{ex.Message}", "Red");
+            LogToOugaFlash($"恢复设备检测失败：{ex.Message}", "Red");
                     }
                 }
                 else if (_isDeviceDetectionEnabled)
@@ -2120,7 +2129,7 @@ namespace WpfApp1
                 return;
             }
 
-            LogToOugaFlashDual("用户选择：", "Black", "强力线刷模式", "Red");
+            LogToOugaFlashDual(LocalizeUiText("用户选择："), "Black", LocalizeUiText("强力线刷模式"), "Red");
             IReadOnlyCollection<string> logicalPartitionNames =
                 GetOujiaPlanLogicalPartitionNames(plan);
             IReadOnlyCollection<string> logicalTargetNames =
@@ -2151,7 +2160,7 @@ namespace WpfApp1
                     !NormalizeOujiaPartitionBaseName(partition.PartitionName)
                         .Equals("modem", StringComparison.OrdinalIgnoreCase));
                 LogToOugaFlash(
-                    $"总结刷写任务，须在FastbootD模式下刷写{fastbootdTaskCount}个分区.");
+                    LocalizeUiText($"总结刷写任务，须在FastbootD模式下刷写{fastbootdTaskCount}个分区."));
                 var preSwitchResult = await FlashOujiaPartitionsToSlotAsync(
                     preSwitchNonLogicalPartitions,
                     targetSlot,
@@ -2163,7 +2172,7 @@ namespace WpfApp1
                 if (!preSwitchResult.AllSucceeded)
                 {
                     LogToOugaFlash(
-                        "A槽非逻辑分区存在刷写失败，已保留B槽活动并终止强力线刷.",
+                        LocalizeUiText("A槽非逻辑分区存在刷写失败，已保留B槽活动并终止强力线刷."),
                         "Red");
                     MarkOujiaFlashFailure(
                         "切槽前A槽非逻辑分区刷写失败，已保留B槽",
@@ -2178,7 +2187,7 @@ namespace WpfApp1
                 {
                     if (!ShouldFinalizeOugaFlashStop())
                     {
-                        MarkOujiaFlashFailure("强力线刷预处理失败，停止操作", fatal: true);
+                        MarkOujiaFlashFailure(LocalizeUiText("强力线刷预处理失败，停止操作"), fatal: true);
                     }
                     return;
                 }
@@ -2220,7 +2229,7 @@ namespace WpfApp1
                 {
                     if (!ShouldFinalizeOugaFlashStop())
                     {
-                        MarkOujiaFlashFailure("强力线刷预处理失败，停止操作", fatal: true);
+                        MarkOujiaFlashFailure(LocalizeUiText("强力线刷预处理失败，停止操作"), fatal: true);
                     }
                     return;
                 }
@@ -2298,10 +2307,10 @@ namespace WpfApp1
             if (platform.Value == OujiaProcessorPlatform.MediaTek)
             {
                 LogToOugaFlash(
-                    "仅FastbootD线刷不适用于联发科设备，已安全终止任务.",
+                    LocalizeUiText("仅FastbootD线刷不适用于联发科设备，已安全终止任务."),
                     "Red");
                 MarkOujiaFlashFailure(
-                    "联发科设备不支持仅FastbootD线刷",
+                    LocalizeUiText("联发科设备不支持仅FastbootD线刷"),
                     fatal: true);
                 return;
             }
@@ -2314,7 +2323,7 @@ namespace WpfApp1
                 return;
             }
 
-            LogToOugaFlashDual("用户选择：", "Black", "仅FBD线刷模式", "Red");
+            LogToOugaFlashDual(LocalizeUiText("用户选择："), "Black", LocalizeUiText("仅FBD线刷模式"), "Red");
             if (!await ExecutePureFBDProcess(
                     currentSlot,
                     targetSlot,
@@ -2323,7 +2332,7 @@ namespace WpfApp1
             {
                 if (!ShouldFinalizeOugaFlashStop())
                 {
-                    MarkOujiaFlashFailure("仅FBD预处理失败，停止操作", fatal: true);
+                    MarkOujiaFlashFailure(LocalizeUiText("仅FBD预处理失败，停止操作"), fatal: true);
                 }
                 return;
             }
@@ -2601,7 +2610,7 @@ namespace WpfApp1
                 .OrderBy(partition => new FileInfo(partition.FilePath).Length)
                 .ToList();
             LogToOugaFlash(
-                $"总结刷写任务，须在FastbootD模式下刷写{orderedPartitions.Count}个分区.");
+                LocalizeUiText($"总结刷写任务，须在FastbootD模式下刷写{orderedPartitions.Count}个分区."));
 
             foreach (PartitionInfo partition in orderedPartitions)
             {
@@ -2758,7 +2767,7 @@ namespace WpfApp1
             }
 
             LogToOugaFlash(
-                $"总结刷写任务，须在FastbootD模式下刷写{fastbootdPartitions.Count}个分区.");
+                LocalizeUiText($"总结刷写任务，须在FastbootD模式下刷写{fastbootdPartitions.Count}个分区."));
             foreach (PartitionInfo partition in fastbootdPartitions)
             {
                 if (ShouldStopOugaFlashBeforeNextPartition(partition.PartitionName))
@@ -2998,7 +3007,7 @@ namespace WpfApp1
             {
                 LogStepEndError();
                 AppendOugaFastbootFailureOutput(frpResult.Output);
-                MarkOujiaFlashFailure("擦除FRP失败");
+                MarkOujiaFlashFailure(LocalizeUiText("擦除FRP失败"));
             }
 
             if (ShouldFinalizeOugaFlashStop())
@@ -3009,7 +3018,7 @@ namespace WpfApp1
             if (_activeOujiaFlashSession?.ClearDataRequested == true &&
                 !ShouldExecuteOujiaClearData())
             {
-                LogToOugaFlash("用户已取消清除数据，本次任务将跳过该步骤.", "Orange");
+                LogToOugaFlash(LocalizeUiText("用户已取消清除数据，本次任务将跳过该步骤."), "Orange");
             }
             else if (ShouldExecuteOujiaClearData())
             {
@@ -3025,7 +3034,7 @@ namespace WpfApp1
                 else
                 {
                     LogStepEndError();
-                    MarkOujiaFlashFailure("清除手机数据失败");
+                    MarkOujiaFlashFailure(LocalizeUiText("清除手机数据失败"));
                 }
             }
 
@@ -3041,7 +3050,7 @@ namespace WpfApp1
             else if (_activeOujiaFlashSession?.AutoRebootRequested == true &&
                 !ShouldExecuteOujiaAutoReboot())
             {
-                LogToOugaFlash("用户已取消自动重启，本次任务将保留当前设备模式.", "Orange");
+                LogToOugaFlash(LocalizeUiText("用户已取消自动重启，本次任务将保留当前设备模式."), "Orange");
             }
             else if (ShouldExecuteOujiaAutoReboot())
             {
@@ -3059,7 +3068,7 @@ namespace WpfApp1
                 {
                     LogStepEndError();
                     AppendOugaFastbootFailureOutput(rebootResult.Output);
-                    MarkOujiaFlashFailure("自动重启设备失败");
+                    MarkOujiaFlashFailure(LocalizeUiText("自动重启设备失败"));
                 }
 
                 LogStepBegin("结束fastboot.exe进程");
@@ -3168,9 +3177,9 @@ namespace WpfApp1
                 }
 
                 LogToOugaFlashDual(
-                    "线刷流程结束：",
+                    LocalizeUiText("线刷流程结束："),
                     "Black",
-                    "所有分区刷写成功！",
+                    LocalizeUiText("所有分区刷写成功！"),
                     "Green");
                 return;
             }
@@ -3189,27 +3198,27 @@ namespace WpfApp1
                 _ougaFlashPartitionFailureCount > 0)
             {
                 string failedPartitionDescription = _ougaFlashPartitionFailureCount == 1
-                    ? "有一个分区刷写失败"
-                    : $"有{_ougaFlashPartitionFailureCount}个分区刷写失败";
+                    ? LocalizeUiText("有一个分区刷写失败")
+                    : LocalizeUiText($"有{_ougaFlashPartitionFailureCount}个分区刷写失败");
                 resultText =
-                    $"所有任务执行完成；{failedPartitionDescription}，为了防止变砖，已自动取消自动重启!";
+                    LocalizeUiText($"所有任务执行完成；{failedPartitionDescription}，为了防止变砖，已自动取消自动重启!");
                 resultColor = "Red";
             }
             else switch (_activeOujiaFlashSession.Status)
             {
                 case OujiaFlashRunStatus.Success:
-                    resultText = "所有任务执行成功！";
+                                        resultText = LocalizeUiText("所有任务执行成功！");
                     resultColor = "Green";
                     break;
                 case OujiaFlashRunStatus.PartialFailure:
                 case OujiaFlashRunStatus.Failed:
                     return;
                 case OujiaFlashRunStatus.Stopped:
-                    resultText = "任务已按用户请求停止.";
+                                        resultText = LocalizeUiText("任务已按用户请求停止.");
                     resultColor = "Orange";
                     break;
                 case OujiaFlashRunStatus.Cancelled:
-                    resultText = "任务已取消.";
+                                        resultText = LocalizeUiText("任务已取消.");
                     resultColor = "Orange";
                     break;
                 default:
@@ -3391,7 +3400,7 @@ namespace WpfApp1
         {
             Dispatcher.Invoke(() =>
             {
-                resultRun.Text = result;
+                resultRun.Text = LocalizeUiText(result);
                 resultRun.Foreground = GetOugaFlashLogBrush(success ? "Green" : "Red");
                 resultRun.FontWeight = FontWeights.Bold;
                 OugaFlashLogTextBox.ScrollToEnd();
@@ -3402,7 +3411,7 @@ namespace WpfApp1
         {
             Dispatcher.Invoke(() =>
             {
-                resultRun.Text = result;
+                resultRun.Text = LocalizeUiText(result);
                 resultRun.Foreground = GetOugaFlashLogBrush("Blue");
                 resultRun.FontWeight = FontWeights.SemiBold;
                 OugaFlashLogTextBox.ScrollToEnd();
@@ -3514,7 +3523,7 @@ namespace WpfApp1
             }
 
             CompleteOugaDeviceWaitLog(waitLog.ResultRun, "等待超时.", false);
-            MarkOujiaFlashFailure($"等待{modeName}设备连接超时", fatal: true);
+            MarkOujiaFlashFailure(LocalizeUiText($"等待{modeName}设备连接超时"), fatal: true);
             return null;
         }
 
@@ -3658,9 +3667,9 @@ namespace WpfApp1
                 .Trim()
                 .TrimStart('_')
                 .ToLowerInvariant();
-            if (currentSlot == "a") return "A槽";
-            if (currentSlot == "b") return "B槽";
-            return "未知槽位";
+            if (currentSlot == "a") return LocalizeUiText("A槽");
+            if (currentSlot == "b") return LocalizeUiText("B槽");
+            return LocalizeUiText("未知槽位");
         }
 
         private async Task<string?> EnsureOujiaAbSlotSupportedAsync(string deviceSerial)
@@ -3689,13 +3698,13 @@ namespace WpfApp1
             string hasSlotValue = ExtractFastbootVar(hasSlotOutput, "has-slot:boot");
             if (Regex.IsMatch(hasSlotValue, @"^(?:no|false|0)$", RegexOptions.IgnoreCase))
             {
-                LogToOugaFlash("当前全量包线刷流程仅支持A/B槽设备，已安全终止任务.", "Red");
-                MarkOujiaFlashFailure("检测到非A/B槽设备", fatal: true);
+                LogToOugaFlash(LocalizeUiText("当前全量包线刷流程仅支持A/B槽设备，已安全终止任务."), "Red");
+                MarkOujiaFlashFailure(LocalizeUiText("检测到非A/B槽设备"), fatal: true);
                 return null;
             }
 
-            LogToOugaFlash("无法可靠读取设备当前启动槽位，已安全终止任务.", "Red");
-            MarkOujiaFlashFailure("读取设备启动槽位失败", fatal: true);
+            LogToOugaFlash(LocalizeUiText("无法可靠读取设备当前启动槽位，已安全终止任务."), "Red");
+            MarkOujiaFlashFailure(LocalizeUiText("读取设备启动槽位失败"), fatal: true);
             return null;
         }
 
@@ -3719,7 +3728,7 @@ namespace WpfApp1
                         ? "无法读取FastbootD分区表，已安全终止任务，此报错是由于你的数据线无法瞬时传输较大数据流信息导致，请更换质量更好的数据线然后重新进入FastbootD后重试."
                         : "无法读取FastbootD分区表，已安全终止任务.",
                     "Red");
-                MarkOujiaFlashFailure("读取FastbootD分区表失败", fatal: true);
+                MarkOujiaFlashFailure(LocalizeUiText("读取FastbootD分区表失败"), fatal: true);
                 return null;
             }
 
@@ -3750,7 +3759,7 @@ namespace WpfApp1
             {
                 LogStepEndError();
                 LogToOugaFlash(
-                    "已安全终止任务，用户选择的刷写文件中同时包含联发科特征文件lk和高通骁龙特征文件xbl，请使用正确的刷写文件.",
+                    LocalizeUiText("已安全终止任务，用户选择的刷写文件中同时包含联发科特征文件lk和高通骁龙特征文件xbl，请使用正确的刷写文件."),
                     "Red");
                 MarkOujiaFlashFailure(
                     "刷写文件同时包含lk和xbl",
@@ -3762,7 +3771,7 @@ namespace WpfApp1
             {
                 LogStepEndError();
                 LogToOugaFlash(
-                    "已安全终止任务，设备分区表检测结果为高通骁龙（设备连接不稳定会误判），但刷写文件中无高通特征文件xbl，刷写文件与设备处理器不匹配，若确定刷写文件与设备匹配，请检查数据线或连接接口后重试.",
+                    LocalizeUiText("已安全终止任务，设备分区表检测结果为高通骁龙（设备连接不稳定会误判），但刷写文件中无高通特征文件xbl，刷写文件与设备处理器不匹配，若确定刷写文件与设备匹配，请检查数据线或连接接口后重试."),
                     "Red");
                 MarkOujiaFlashFailure(
                     "设备分区表与刷写文件处理器类型不匹配",
@@ -3775,7 +3784,7 @@ namespace WpfApp1
             {
                 LogStepEndError();
                 LogToOugaFlash(
-                    "已安全终止任务，设备分区表检测结果为联发科（设备连接不稳定会误判），但刷写文件中无联发科特征文件lk，刷写文件与设备处理器不匹配，若确定刷写文件与设备匹配，请检查数据线或连接接口后重试.",
+                    LocalizeUiText("已安全终止任务，设备分区表检测结果为联发科（设备连接不稳定会误判），但刷写文件中无联发科特征文件lk，刷写文件与设备处理器不匹配，若确定刷写文件与设备匹配，请检查数据线或连接接口后重试."),
                     "Red");
                 MarkOujiaFlashFailure(
                     "设备分区表与刷写文件处理器类型不匹配",
@@ -3788,7 +3797,7 @@ namespace WpfApp1
             {
                 LogStepEndError();
                 LogToOugaFlash(
-                    "已安全终止任务，用户选择的刷写文件中不包含联发科特征文件lk和高通特征文件xbl，刷机包不完整.",
+                    LocalizeUiText("已安全终止任务，用户选择的刷写文件中不包含联发科特征文件lk和高通特征文件xbl，刷机包不完整."),
                     "Red");
 
                 bool continueFlashing =
@@ -3812,9 +3821,9 @@ namespace WpfApp1
             }
 
             LogToOugaFlashDual(
-                "设备处理器：",
+                LocalizeUiText("设备处理器："),
                 "Black",
-                isMediaTek ? "联发科" : "高通骁龙",
+                isMediaTek ? LocalizeUiText("联发科") : LocalizeUiText("高通骁龙"),
                 isMediaTek ? "Purple" : "Blue");
             return platform;
         }
@@ -3877,7 +3886,7 @@ namespace WpfApp1
 
             var dialog = new Window
             {
-                Title = "刷机包完整性提示",
+                Title = LocalizeUiText("刷机包完整性提示"),
                 Owner = this,
                 Width = 460,
                 SizeToContent = SizeToContent.Height,
@@ -3894,7 +3903,7 @@ namespace WpfApp1
             };
             root.Children.Add(new TextBlock
             {
-                Text = "识别到刷机包可能不完整",
+                Text = LocalizeUiText("识别到刷机包可能不完整"),
                 FontSize = 17,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(38, 49, 66)),
@@ -3912,7 +3921,7 @@ namespace WpfApp1
             var warningContent = new StackPanel();
             warningContent.Children.Add(new TextBlock
             {
-                Text = "用户选择的刷写文件中未找到联发科特征文件lk或高通骁龙特征文件xbl，是否继续刷入？",
+                Text = LocalizeUiText("用户选择的刷写文件中未找到联发科特征文件lk或高通骁龙特征文件xbl，是否继续刷入？"),
                 FontSize = 12,
                 LineHeight = 19,
                 TextWrapping = TextWrapping.Wrap,
@@ -3920,7 +3929,7 @@ namespace WpfApp1
             });
             warningContent.Children.Add(new TextBlock
             {
-                Text = "继续刷入将使用设备分区表检测到的处理器类型，请确认刷机包完整且与当前设备匹配.",
+                Text = LocalizeUiText("继续刷入将使用设备分区表检测到的处理器类型，请确认刷机包完整且与当前设备匹配."),
                 FontSize = 11.5,
                 LineHeight = 18,
                 TextWrapping = TextWrapping.Wrap,
@@ -3938,7 +3947,7 @@ namespace WpfApp1
             };
             var cancelButton = new System.Windows.Controls.Button
             {
-                Content = "取消刷入",
+                                Content = LocalizeUiText("取消刷入"),
                 Width = 88,
                 Height = 32,
                 Margin = new Thickness(0, 0, 10, 0),
@@ -3949,7 +3958,7 @@ namespace WpfApp1
             };
             var continueButton = new System.Windows.Controls.Button
             {
-                Content = "继续刷入",
+                                Content = LocalizeUiText("继续刷入"),
                 Width = 98,
                 Height = 32,
                 Background = new SolidColorBrush(MediaColor.FromRgb(184, 118, 221)),
@@ -4174,8 +4183,8 @@ namespace WpfApp1
             string normalizedTargetSlot = targetSlot.Trim().TrimStart('_').ToLowerInvariant();
             if (normalizedTargetSlot is not ("a" or "b"))
             {
-                LogToOugaFlash("无法校验刷写目标：目标槽位无效.", "Red");
-                MarkOujiaFlashFailure("刷写目标槽位无效", fatal: true);
+                LogToOugaFlash(LocalizeUiText("无法校验刷写目标：目标槽位无效."), "Red");
+                MarkOujiaFlashFailure(LocalizeUiText("刷写目标槽位无效"), fatal: true);
                 return false;
             }
 
@@ -4291,7 +4300,7 @@ namespace WpfApp1
                 LogToOugaFlash(
                     "设备Fastboot通信链路堵塞，为了防止变砖，请重新插拔数据线或更换USB接口后重试.",
                     "Red");
-                MarkOujiaFlashFailure("设备Fastboot通信链路堵塞", fatal: true);
+                MarkOujiaFlashFailure(LocalizeUiText("设备Fastboot通信链路堵塞"), fatal: true);
                 return (false, false);
             }
 
@@ -4303,24 +4312,24 @@ namespace WpfApp1
                 canContinue ? "Green" : "Red");
             if (!canContinue)
             {
-                LogToOugaFlash("请将BL锁解开后再尝试刷入!!!", "Red");
-                MarkOujiaFlashFailure("设备Bootloader未解锁", fatal: true);
+                LogToOugaFlash(LocalizeUiText("请将BL锁解开后再尝试刷入!!!"), "Red");
+                MarkOujiaFlashFailure(LocalizeUiText("设备Bootloader未解锁"), fatal: true);
                 return (false, false);
             }
 
             string slotDisplay = await GetOugaFastbootSlotDisplayAsync(deviceSerial);
             bool slotKnown = slotDisplay is "A槽" or "B槽";
             LogToOugaFlashDual(
-                "设备当前启动槽位：",
+                LocalizeUiText("设备当前启动槽位："),
                 "Black",
                 slotDisplay,
                 slotKnown ? "Blue" : "Red");
             if (!slotKnown)
             {
                 LogToOugaFlash(
-                    "为了本次的刷写安全，请确保你的设备为A/B槽位设备，不支持非A/B槽位设备，如果你的设备为A/B槽位设备却出现此报错，请检查数据线或连接接口后重试.",
+                    LocalizeUiText("为了本次的刷写安全，请确保你的设备为A/B槽位设备，不支持非A/B槽位设备，如果你的设备为A/B槽位设备却出现此报错，请检查数据线或连接接口后重试."),
                     "Red");
-                MarkOujiaFlashFailure("设备当前启动槽位未知", fatal: true);
+                MarkOujiaFlashFailure(LocalizeUiText("设备当前启动槽位未知"), fatal: true);
                 return (false, false);
             }
 
@@ -4329,9 +4338,9 @@ namespace WpfApp1
             {
                 isFastbootd = await IsOugaFastbootdAsync(deviceSerial);
                 LogToOugaFlashDual(
-                    "设备是否处于FastbootD模式...",
+                    LocalizeUiText("设备是否处于FastbootD模式..."),
                     "Black",
-                    isFastbootd ? "是" : "否",
+                    isFastbootd ? LocalizeUiText("是") : LocalizeUiText("否"),
                     isFastbootd ? "Green" : "Blue");
             }
 
@@ -4372,8 +4381,8 @@ namespace WpfApp1
 
             if (requireExistingFastbootd)
             {
-                LogToOugaFlash("仅FastbootD线刷要求设备已进入FastbootD模式.", "Red");
-                MarkOujiaFlashFailure("设备未处于FastbootD模式", fatal: true);
+                LogToOugaFlash(LocalizeUiText("仅FastbootD线刷要求设备已进入FastbootD模式."), "Red");
+                MarkOujiaFlashFailure(LocalizeUiText("设备未处于FastbootD模式"), fatal: true);
                 return null;
             }
 
@@ -4601,7 +4610,7 @@ namespace WpfApp1
                 diagnosticLines = allLines.TakeLast(3).ToList();
             }
 
-            AppendOugaFastbootNativeOutput(string.Join(Environment.NewLine, diagnosticLines), isError: true);
+                        AppendOugaFastbootNativeOutput(string.Join(Environment.NewLine, diagnosticLines.Select(line => LocalizeUiText(line))), isError: true);
         }
 
         private async Task<bool> RebootOugaDeviceAsync(string deviceSerial, bool toFastbootd)
@@ -4619,7 +4628,7 @@ namespace WpfApp1
             {
                 LogStepEndError();
                 AppendOugaFastbootFailureOutput(rebootResult.Output);
-                MarkOujiaFlashFailure($"重启设备到{targetMode}失败", fatal: true);
+                MarkOujiaFlashFailure(LocalizeUiText($"重启设备到{targetMode}失败"), fatal: true);
                 return false;
             }
 
@@ -4726,11 +4735,11 @@ namespace WpfApp1
         private string? ShowSlotSelectionDialog()
         {
                     string? selectedSlot = null;
-            
+
             Dispatcher.Invoke(() => {
                 var window = new Window
                 {
-                    Title = "选择启动槽位",
+                    Title = LocalizeUiText("选择启动槽位"),
                     Width = 350,
                     Height = 220,
                     WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -4742,20 +4751,20 @@ namespace WpfApp1
                 var stackPanel = new StackPanel { Margin = new Thickness(20) };
                 
                 var text = new TextBlock { 
-                    Text = "您当前选择的是AB通刷模式，请选择一个启动槽位", 
+                    Text = LocalizeUiText("您当前选择的是AB通刷模式，请选择一个启动槽位"), 
                     TextWrapping = TextWrapping.Wrap, 
                     Margin = new Thickness(0,0,0,20),
                     FontSize = 14
                 };
                 
                 var radioPanel = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
-                var radioA = new System.Windows.Controls.RadioButton { Content = "A 槽位", GroupName = "Slots", IsChecked = true, Margin = new Thickness(0,0,20,0), FontSize = 14 };
-                var radioB = new System.Windows.Controls.RadioButton { Content = "B 槽位", GroupName = "Slots", FontSize = 14 };
+                var radioA = new System.Windows.Controls.RadioButton { Content = LocalizeUiText("A 槽位"), GroupName = "Slots", IsChecked = true, Margin = new Thickness(0,0,20,0), FontSize = 14 };
+                var radioB = new System.Windows.Controls.RadioButton { Content = LocalizeUiText("B 槽位"), GroupName = "Slots", FontSize = 14 };
                 radioPanel.Children.Add(radioA);
                 radioPanel.Children.Add(radioB);
                 
                 var btnPanel = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Margin = new Thickness(0,20,0,0) };
-                var btnOk = new System.Windows.Controls.Button { Content = "确定", Width = 80, Height = 30, Margin = new Thickness(10,0,0,0) };
+                                var btnOk = new System.Windows.Controls.Button { Content = LocalizeUiText("确定"), Width = 80, Height = 30, Margin = new Thickness(10,0,0,0) };
                 
                 btnOk.Click += (s, e) => {
                     selectedSlot = radioA.IsChecked == true ? "a" : "b";
@@ -4791,7 +4800,7 @@ namespace WpfApp1
                 string? targetSlot = ShowSlotSelectionDialog();
                 if (string.IsNullOrEmpty(targetSlot))
                 {
-                    LogToOugaFlash("用户取消了操作", "Orange");
+                    LogToOugaFlash(LocalizeUiText("用户取消了操作"), "Orange");
                     MarkOujiaFlashCancelled();
                     return;
                 }
@@ -4816,8 +4825,8 @@ namespace WpfApp1
 
                 if (selectedPartitions.Count == 0 && extraImages.Count == 0)
                 {
-                    LogToOugaFlash("错误：分区表中没有已勾选且文件有效的镜像", "Red");
-                    MarkOujiaFlashFailure("没有可执行的AB通刷任务", fatal: true);
+                    LogToOugaFlash(LocalizeUiText("错误：分区表中没有已勾选且文件有效的镜像"), "Red");
+                    MarkOujiaFlashFailure(LocalizeUiText("没有可执行的AB通刷任务"), fatal: true);
                     return;
                 }
 
@@ -4861,9 +4870,9 @@ namespace WpfApp1
                     return;
                 }
                 LogToOugaFlashDual(
-                    "设备当前启动槽位：",
+                    LocalizeUiText("设备当前启动槽位："),
                     "Black",
-                    $"{currentSlot.ToUpper()}槽",
+                    LocalizeUiText($"{currentSlot.ToUpper()}槽"),
                     "Green");
 
                 var validationPlan = new OujiaFlashPlan(
@@ -4882,8 +4891,8 @@ namespace WpfApp1
                 string fastbootPath = GetOugaFastbootExecutablePath();
                 if (string.IsNullOrWhiteSpace(fastbootPath) || !File.Exists(fastbootPath))
                 {
-                    LogToOugaFlash("错误：缺少fastboot.exe", "Red");
-                    MarkOujiaFlashFailure("缺少fastboot.exe", fatal: true);
+                    LogToOugaFlash(LocalizeUiText("错误：缺少fastboot.exe"), "Red");
+                    MarkOujiaFlashFailure(LocalizeUiText("缺少fastboot.exe"), fatal: true);
                     return;
                 }
                 var logicalPartitionsToPrepare = new HashSet<string>(
@@ -4902,7 +4911,7 @@ namespace WpfApp1
                 if (!await DeleteCowPartitions(fastbootSerial))
                 {
                     LogStepEndError();
-                    MarkOujiaFlashFailure("解析或清理COW快照分区失败", fatal: true);
+                    MarkOujiaFlashFailure(LocalizeUiText("解析或清理COW快照分区失败"), fatal: true);
                     return;
                 }
                 else
@@ -4941,11 +4950,11 @@ namespace WpfApp1
                 WriteFlashProgressFile(0, totalFlashBytesAB);
 
                 LogToOugaFlashTriple(
-                    "总结刷写任务，AB通刷共 ",
+                    LocalizeUiText("总结刷写任务，AB通刷共 "),
                     "Black",
                     totalTasks.ToString(),
                     "Purple",
-                    " 个分区任务.",
+                    LocalizeUiText(" 个分区任务."),
                     "Black");
 
                 var abPlan = new OujiaFlashPlan(
@@ -5081,7 +5090,7 @@ namespace WpfApp1
                         {
                             LogStepEndError();
                             AppendOugaFastbootFailureOutput(resDelA.Output);
-                            MarkOujiaFlashFailure($"删除逻辑分区{partA}失败", fatal: true);
+                            MarkOujiaFlashFailure(LocalizeUiText($"删除逻辑分区{partA}失败"), fatal: true);
                             return;
                         }
 
@@ -5104,7 +5113,7 @@ namespace WpfApp1
                         {
                             LogStepEndError();
                             AppendOugaFastbootFailureOutput(resDelB.Output);
-                            MarkOujiaFlashFailure($"删除逻辑分区{partB}失败", fatal: true);
+                            MarkOujiaFlashFailure(LocalizeUiText($"删除逻辑分区{partB}失败"), fatal: true);
                             return;
                         }
                     }
@@ -5129,14 +5138,14 @@ namespace WpfApp1
                         {
                             LogStepEndError();
                             AppendOugaFastbootFailureOutput(resCreate.Output);
-                            MarkOujiaFlashFailure($"创建逻辑分区{targetName}失败", fatal: true);
+                            MarkOujiaFlashFailure(LocalizeUiText($"创建逻辑分区{targetName}失败"), fatal: true);
                             return;
                         }
                     }
                 }
                 else
                 {
-                    LogToOugaFlash("当前槽位与目标一致，跳过分区重建...", "Green");
+                    LogToOugaFlash(LocalizeUiText("当前槽位与目标一致，跳过分区重建..."), "Green");
                 }
 
                 // 第三阶段：切槽完成后，刷入额外逻辑镜像与已勾选逻辑分区。
@@ -5261,7 +5270,7 @@ namespace WpfApp1
             }
             catch (Exception ex)
             {
-                MarkOujiaFlashFailure("AB通刷流程异常", ex.Message, fatal: true);
+                MarkOujiaFlashFailure(LocalizeUiText("AB通刷流程异常"), ex.Message, fatal: true);
                 LogToOugaFlash($"AB通刷错误: {ex.Message}", "Red");
             }
         }
@@ -5533,6 +5542,8 @@ namespace WpfApp1
                     }
                 }
 
+                actualMessage = LocalizeUiText(actualMessage);
+
                 bool isAppend = actualMessage.Trim().Equals("OK", StringComparison.OrdinalIgnoreCase);
                 if (isAppend && OugaFlashLogTextBox.Document.Blocks.LastBlock is Paragraph lastParagraph)
                 {
@@ -5560,6 +5571,8 @@ namespace WpfApp1
         {
             Dispatcher.Invoke(() =>
             {
+                part1 = LocalizeUiText(part1);
+                part2 = LocalizeUiText(part2);
                 var paragraph = CreateOugaFlashLogParagraph();
                 AppendOugaFlashTimestamp(paragraph);
                 AppendOugaFlashStyledText(paragraph, part1, color1, recognizeOperationTag: true);
@@ -5580,6 +5593,9 @@ namespace WpfApp1
         {
             Dispatcher.Invoke(() =>
             {
+                part1 = LocalizeUiText(part1);
+                part2 = LocalizeUiText(part2);
+                part3 = LocalizeUiText(part3);
                 var paragraph = CreateOugaFlashLogParagraph();
                 AppendOugaFlashTimestamp(paragraph);
                 AppendOugaFlashStyledText(paragraph, part1, color1, recognizeOperationTag: true);
@@ -5655,6 +5671,7 @@ namespace WpfApp1
         {
             Dispatcher.Invoke(() =>
             {
+                title = LocalizeUiText(title);
                 var paragraph = CreateOugaFlashLogParagraph();
                 AppendOugaFlashTimestamp(paragraph);
                 AppendOugaFlashStyledText(paragraph, title, "Black", recognizeOperationTag: true);
@@ -5739,7 +5756,7 @@ namespace WpfApp1
                 else
                 {
                     AppendOugaFlashTimestamp(paragraph);
-                    AppendOugaFlashStyledText(paragraph, title, "Black", recognizeOperationTag: true);
+                    AppendOugaFlashStyledText(paragraph, LocalizeUiText(title), "Black", recognizeOperationTag: true);
                     AppendOugaFlashStyledText(paragraph, " ...", "Gray");
                 }
                 OugaFlashLogTextBox.Document.Blocks.Add(paragraph);
@@ -5856,12 +5873,12 @@ namespace WpfApp1
                         // 写入文件
                         File.WriteAllText(filePath, logFileContent, Encoding.UTF8);
                         
-                        LogToOugaFlash($"刷机日志已自动保存在: {filePath}", "Black");
+            LogToOugaFlash($"刷机日志已自动保存在: {filePath}", "Black");
                     }
                     catch (Exception ex)
                     {
                         // 在日志中显示文件生成失败信息
-                        LogToOugaFlash($"生成日志文件失败: {ex.Message}", "Red");
+            LogToOugaFlash($"生成日志文件失败: {ex.Message}", "Red");
                     }
                 });
             }
@@ -5901,12 +5918,12 @@ namespace WpfApp1
                         // 写入文件
                         File.WriteAllText(filePath, logFileContent, Encoding.UTF8);
                         
-                        LogToOugaFlash($"刷机日志已自动保存在: {filePath}", "Green");
+            LogToOugaFlash($"刷机日志已自动保存在: {filePath}", "Green");
                     }
                     catch (Exception ex)
                     {
                         // 在日志中显示文件生成失败信息
-                        LogToOugaFlash($"生成日志文件失败: {ex.Message}", "Red");
+            LogToOugaFlash($"生成日志文件失败: {ex.Message}", "Red");
                     }
                 });
             }
@@ -6091,7 +6108,7 @@ namespace WpfApp1
 
                 ShowProgressBar();
                 
-                LogToOugaFlash("开始修复FastbootD...", "Blue");
+                LogToOugaFlash(LocalizeUiText("开始修复FastbootD..."), "Blue");
                 LogToOugaFlash(
                     "此功能用于无法从Fastboot模式重启到FastbootD模式的情况，需要使用和变砖前系统版本一致的全量包进行修复，若不知道变砖前的系统版本，可使用快捷云提取功能.",
                     "Orange");
@@ -6101,7 +6118,7 @@ namespace WpfApp1
                 
                 if (!File.Exists(fastbootPath))
                 {
-                    LogToOugaFlash("错误: 未找到fastboot.exe文件", "Red");
+                    LogToOugaFlash(LocalizeUiText("错误: 未找到fastboot.exe文件"), "Red");
                     return;
                 }
 
@@ -6150,7 +6167,7 @@ namespace WpfApp1
                 
                 if (!Directory.Exists(imageDirectory))
                 {
-                    LogToOugaFlash("错误: 选择的文件夹路径不存在，请重新选择", "Red");
+                    LogToOugaFlash(LocalizeUiText("错误: 选择的文件夹路径不存在，请重新选择"), "Red");
                     return;
                 }
                 
@@ -6212,7 +6229,7 @@ namespace WpfApp1
                             partition,
                             out string? imagePath))
                     {
-                        LogToOugaFlash($"警告: 未找到 {partition} 镜像文件，跳过", "Orange");
+            LogToOugaFlash($"警告: 未找到 {partition} 镜像文件，跳过", "Orange");
                         continue;
                     }
                     
@@ -6269,7 +6286,7 @@ namespace WpfApp1
                 if (successCount == 0)
                 {
                     await Task.Delay(3000);
-                    LogToOugaFlash("错误: 没有任何分区刷入成功，修复失败", "Red");
+                    LogToOugaFlash(LocalizeUiText("错误: 没有任何分区刷入成功，修复失败"), "Red");
                     return;
                 }
 
@@ -6334,7 +6351,7 @@ namespace WpfApp1
                     catch (Exception ex)
                     {
                         LogStepEndError();
-                        LogToOugaFlash($"恢复设备检测失败：{ex.Message}", "Red");
+            LogToOugaFlash($"恢复设备检测失败：{ex.Message}", "Red");
                     }
                 }
 
@@ -6649,7 +6666,7 @@ namespace WpfApp1
             {
                 if (!Directory.Exists(folderPath))
                 {
-                    AppendOugaFlashParagraphLog($"错误: 文件夹不存在: {folderPath}", "Red");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"错误: 文件夹不存在: {folderPath}"), "Red");
                     OugaFlashLogTextBox.ScrollToEnd();
                     return;
                 }
@@ -6657,7 +6674,7 @@ namespace WpfApp1
                 var partitions = new List<PartitionInfo>();
                 var imageFiles = Directory.GetFiles(folderPath, "*.img", SearchOption.TopDirectoryOnly);
                 
-                AppendOugaFlashParagraphLog("正在解析分区文件...");
+                AppendOugaFlashParagraphLog(LocalizeUiText("正在解析分区文件..."));
                 OugaFlashLogTextBox.ScrollToEnd();
                 
                 foreach (var imageFile in imageFiles)
@@ -6688,12 +6705,12 @@ namespace WpfApp1
                     OugaPartitionTableDataGrid.SelectAll();
                 }), System.Windows.Threading.DispatcherPriority.Loaded);
                 
-                AppendOugaFlashParagraphLog($"成功加载 {partitions.Count} 个分区文件", "Green");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"成功加载 {partitions.Count} 个分区文件"), "Green");
                 OugaFlashLogTextBox.ScrollToEnd();
             }
             catch (Exception ex)
             {
-                AppendOugaFlashParagraphLog($"加载分区文件失败: {ex.Message}", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"加载分区文件失败: {ex.Message}"), "Red");
                 OugaFlashLogTextBox.ScrollToEnd();
             }
         }
@@ -6712,7 +6729,7 @@ namespace WpfApp1
                 
                 if (string.IsNullOrEmpty(partitionName) || partitionName == "分区名")
                 {
-                    AppendOugaFlashParagraphLog("错误: 请选择或输入要提取的分区名称", "Red");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请选择或输入要提取的分区名称"), "Red");
                     OugaFlashLogTextBox.ScrollToEnd();
                     return;
                 }
@@ -6730,25 +6747,25 @@ namespace WpfApp1
                     if (!Directory.Exists(selectedOutputPath))
                     {
                         Directory.CreateDirectory(selectedOutputPath);
-                        AppendOugaFlashParagraphLog("已在桌面创建Smart Tool Download文件夹", "Green");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("已在桌面创建Smart Tool Download文件夹"), "Green");
                     }
                     else
                     {
-                        AppendOugaFlashParagraphLog("使用现有的Smart Tool Download文件夹", "Gray");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("使用现有的Smart Tool Download文件夹"), "Gray");
                     }
                     
                     // 自动提取关键分区：boot, recovery, dtbo, modem, vbmeta, vendor_boot
                     string[] criticalPartitions = { "boot", "recovery", "dtbo", "modem", "vbmeta", "vendor_boot", "init_boot", "vbmeta_system", "vbmeta_vendor" };
                     
-                    AppendOugaFlashParagraphLog("检测到高通修复FastbootD关键分区模式", "Blue");
-                    AppendOugaFlashParagraphLog($"将自动提取以下分区: {string.Join(", ", criticalPartitions)}");
-                    AppendOugaFlashParagraphLog($"保存路径: {selectedOutputPath}", "Gray");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("检测到高通修复FastbootD关键分区模式"), "Blue");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"将自动提取以下分区: {string.Join(", ", criticalPartitions)}"));
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"保存路径: {selectedOutputPath}"), "Gray");
                     OugaFlashLogTextBox.ScrollToEnd();
 
                     string? qcomSourceInput = ResolveOugaPayloadSourceInput();
                     if (string.IsNullOrEmpty(qcomSourceInput))
                     {
-                        AppendOugaFlashParagraphLog("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接", "Red");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接"), "Red");
                         return;
                     }
 
@@ -6760,7 +6777,7 @@ namespace WpfApp1
 
                     if (qcomExtractedPartitions.Count > 0)
                     {
-                        AppendOugaFlashParagraphLog("高通修复FastbootD关键分区提取完成！", "Green");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("高通修复FastbootD关键分区提取完成！"), "Green");
                         await LoadExtractedPartitionsToDataGrid(selectedOutputPath, qcomExtractedPartitions.ToArray());
                         FolderPathTextBox.Text = selectedOutputPath;
                     }
@@ -6778,25 +6795,25 @@ namespace WpfApp1
                     if (!Directory.Exists(selectedOutputPath))
                     {
                         Directory.CreateDirectory(selectedOutputPath);
-                        AppendOugaFlashParagraphLog("已在桌面创建Smart Tool Download文件夹", "Green");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("已在桌面创建Smart Tool Download文件夹"), "Green");
                     }
                     else
                     {
-                        AppendOugaFlashParagraphLog("使用现有的Smart Tool Download文件夹", "Gray");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("使用现有的Smart Tool Download文件夹"), "Gray");
                     }
                     
                     // 自动提取关键分区：boot，dtbo， init_boot，lk，vbmeta，vbmeta_system，vbmeta_vendor，vendor_boot
                     string[] criticalPartitions = { "boot", "init_boot", "dtbo", "lk", "vbmeta", "vendor_boot", "vbmeta_system", "vbmeta_vendor" };
                     
-                    AppendOugaFlashParagraphLog("检测到联发科修复FastbootD关键分区模式", "Blue");
-                    AppendOugaFlashParagraphLog($"将自动提取以下分区: {string.Join(", ", criticalPartitions)}");
-                    AppendOugaFlashParagraphLog($"保存路径: {selectedOutputPath}", "Gray");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("检测到联发科修复FastbootD关键分区模式"), "Blue");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"将自动提取以下分区: {string.Join(", ", criticalPartitions)}"));
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"保存路径: {selectedOutputPath}"), "Gray");
                     OugaFlashLogTextBox.ScrollToEnd();
 
                     string? mtkSourceInput = ResolveOugaPayloadSourceInput();
                     if (string.IsNullOrEmpty(mtkSourceInput))
                     {
-                        AppendOugaFlashParagraphLog("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接", "Red");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接"), "Red");
                         return;
                     }
 
@@ -6808,7 +6825,7 @@ namespace WpfApp1
 
                     if (mtkExtractedPartitions.Count > 0)
                     {
-                        AppendOugaFlashParagraphLog("联发科修复FastbootD关键分区提取完成！", "Green");
+                        AppendOugaFlashParagraphLog(LocalizeUiText("联发科修复FastbootD关键分区提取完成！"), "Green");
                         await LoadExtractedPartitionsToDataGrid(selectedOutputPath, mtkExtractedPartitions.ToArray());
                         FolderPathTextBox.Text = selectedOutputPath;
                     }
@@ -6831,7 +6848,7 @@ namespace WpfApp1
                 
                 if (folderDialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
                 {
-                    AppendOugaFlashParagraphLog("用户取消了文件夹选择", "Yellow");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("用户取消了文件夹选择"), "Yellow");
                     OugaFlashLogTextBox.ScrollToEnd();
                     return;
                 }
@@ -6841,7 +6858,7 @@ namespace WpfApp1
                 string? sourceInput = ResolveOugaPayloadSourceInput();
                 if (string.IsNullOrEmpty(sourceInput))
                 {
-                    AppendOugaFlashParagraphLog("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接", "Red");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接"), "Red");
                     return;
                 }
 
@@ -6853,14 +6870,14 @@ namespace WpfApp1
 
                 if (extractedPartitions.Count > 0)
                 {
-                    AppendOugaFlashParagraphLog($"分区 {partitionName} 提取完成！", "Green");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"分区 {partitionName} 提取完成！"), "Green");
                     await LoadExtractedPartitionsToDataGrid(selectedOutputPath, extractedPartitions.ToArray());
                     FolderPathTextBox.Text = selectedOutputPath;
                 }
             }
             catch (Exception ex)
             {
-                AppendOugaFlashParagraphLog($"提取分区过程中发生错误: {ex.Message}", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"提取分区过程中发生错误: {ex.Message}"), "Red");
             }
         }
         
@@ -6872,7 +6889,7 @@ namespace WpfApp1
                 string? sourceInput = ResolveOugaPayloadSourceInput();
                 if (string.IsNullOrEmpty(sourceInput))
                 {
-                    AppendOugaFlashParagraphLog("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接", "Red");
+                    AppendOugaFlashParagraphLog(LocalizeUiText("错误: 请先选择Payload.bin文件、全量包ZIP文件，或输入有效的全量包链接"), "Red");
                     return;
                 }
 
@@ -6884,12 +6901,12 @@ namespace WpfApp1
 
                 if (extractedPartitions.Count > 0)
                 {
-                    AppendOugaFlashParagraphLog($"分区 {partitionName} 提取完成！", "Green");
+                    AppendOugaFlashParagraphLog(LocalizeUiText($"分区 {partitionName} 提取完成！"), "Green");
                 }
             }
             catch (Exception ex)
             {
-                AppendOugaFlashParagraphLog($"提取分区 {partitionName} 时发生错误: {ex.Message}", "Red");
+                AppendOugaFlashParagraphLog(LocalizeUiText($"提取分区 {partitionName} 时发生错误: {ex.Message}"), "Red");
             }
         }
 
@@ -6973,7 +6990,7 @@ namespace WpfApp1
                         // 设置进度条为100%
                         FlashProgressBar.IsIndeterminate = false;
                         FlashProgressBar.Value = 100;
-                        TransferRateTextBlock.Text = "刷写成功";
+                        TransferRateTextBlock.Text = LocalizeUiText("刷写成功");
                     });
                     // 移除详细日志输出
                 }
@@ -7086,6 +7103,7 @@ namespace WpfApp1
         // 辅助方法：统一更新 BootFlash 区域的速率显示
         private void UpdateTransferRateText(string text)
         {
+            text = LocalizeUiText(text);
             Dispatcher.Invoke(() =>
             {
                 if (bootflash != null)
@@ -7122,7 +7140,7 @@ namespace WpfApp1
         {
             if (_isOugaFlashTaskRunning)
             {
-                LogToOugaFlash("当前有刷写任务正在运行，暂时无法执行ARB熔断检测", "Orange");
+                LogToOugaFlash(LocalizeUiText("当前有刷写任务正在运行，暂时无法执行ARB熔断检测"), "Orange");
                 return;
             }
 
@@ -7179,7 +7197,7 @@ namespace WpfApp1
         {
             var dialog = new System.Windows.Window
             {
-                Title = "ARB熔断检测",
+                Title = LocalizeUiText("ARB熔断检测"),
                 Owner = this,
                 Width = 470,
                 SizeToContent = SizeToContent.Height,
@@ -7203,8 +7221,8 @@ namespace WpfApp1
             };
             var currentDeviceCard = CreateArbDetectionModeCard(
                 currentDeviceRadio,
-                "检测当前设备是否熔断",
-                "设备需要有ROOT，然后打开ROOT管理器，并给予'shell' ROOT权限，点击开始检测后程序会自动检测设备当前设备是否熔断.");
+                LocalizeUiText("检测当前设备是否熔断"),
+                LocalizeUiText("设备需要有ROOT，然后打开ROOT管理器，并给予'shell' ROOT权限，点击开始检测后程序会自动检测设备当前设备是否熔断."));
             root.Children.Add(currentDeviceCard);
 
             var firmwareRadio = new System.Windows.Controls.RadioButton
@@ -7214,17 +7232,17 @@ namespace WpfApp1
             };
             var firmwareCard = CreateArbDetectionModeCard(
                 firmwareRadio,
-                "检测固件包是否熔断",
-                "请选择固件包中的xbl_config.img文件");
+                LocalizeUiText("检测固件包是否熔断"),
+                LocalizeUiText("请选择固件包中的xbl_config.img文件"));
             firmwareCard.Margin = new Thickness(0, 10, 0, 0);
             root.Children.Add(firmwareCard);
 
-            string selectedFirmwareImagePath = string.Empty;
+                        string selectedFirmwareImagePath = string.Empty;
             var firmwareFilePathTextBox = new System.Windows.Controls.TextBox
             {
                 Height = 32,
                 IsReadOnly = true,
-                Text = "未选择文件",
+                Text = LocalizeUiText("未选择文件"),
                 Padding = new Thickness(10, 0, 10, 0),
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Background = System.Windows.Media.Brushes.White,
@@ -7255,7 +7273,7 @@ namespace WpfApp1
             }
             selectFirmwareFileButtonContent.Children.Add(new TextBlock
             {
-                Text = "选择",
+                                Text = LocalizeUiText("选择"),
                 VerticalAlignment = VerticalAlignment.Center,
                 Foreground = System.Windows.Media.Brushes.White
             });
@@ -7292,7 +7310,7 @@ namespace WpfApp1
 
             var firmwareFileErrorText = new TextBlock
             {
-                Text = "请先选择有效的xbl_config.img文件",
+                                Text = LocalizeUiText("请先选择有效的xbl_config.img文件"),
                 Margin = new Thickness(0, 6, 0, 0),
                 FontSize = 11.5,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(225, 85, 98)),
@@ -7306,7 +7324,7 @@ namespace WpfApp1
             };
             firmwareFilePanel.Children.Add(new TextBlock
             {
-                Text = "请选择本地固件包中的xbl.config.img文件：",
+                                Text = LocalizeUiText("请选择本地固件包中的xbl.config.img文件："),
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(51, 65, 85)),
@@ -7340,7 +7358,7 @@ namespace WpfApp1
 
             root.Children.Add(new TextBlock
             {
-                Text = "熔断机制只存在于骁龙设备的8Elite处理器及以下，天玑处理器的设备不存在熔断机制，可任意降级，骁龙熔断设备降级非熔断版本会导致黑砖！",
+                                Text = LocalizeUiText("熔断机制只存在于骁龙设备的8Elite处理器及以下，天玑处理器的设备不存在熔断机制，可任意降级，骁龙熔断设备降级非熔断版本会导致黑砖！"),
                 Margin = new Thickness(2, 12, 2, 0),
                 FontSize = 11.5,
                 LineHeight = 18,
@@ -7386,7 +7404,7 @@ namespace WpfApp1
             };
             var cancelButton = new System.Windows.Controls.Button
             {
-                Content = "取消",
+                Content = LocalizeUiText("取消"),
                 Width = 88,
                 Height = 32,
                 Margin = new Thickness(0, 0, 10, 0),
@@ -7397,7 +7415,7 @@ namespace WpfApp1
             };
             var confirmButton = new System.Windows.Controls.Button
             {
-                Content = "开始检测",
+                Content = LocalizeUiText("开始检测"),
                 Width = 98,
                 Height = 32,
                 Background = new SolidColorBrush(MediaColor.FromRgb(184, 118, 221)),
@@ -8124,6 +8142,7 @@ namespace WpfApp1
         {
             Dispatcher.Invoke(() =>
             {
+                title = LocalizeUiText(title);
                 var paragraph = CreateOugaFlashLogParagraph();
                 AppendOugaFlashTimestamp(paragraph);
                 AppendOugaFlashStyledText(paragraph, title, "Black");
@@ -8148,7 +8167,7 @@ namespace WpfApp1
 
                 AppendOugaFlashStyledText(
                     _pendingOugaArbStepParagraph,
-                    result,
+                    LocalizeUiText(result),
                     resultColor,
                     emphasized);
                 OugaFlashLogTextBox.ScrollToEnd();
@@ -8184,7 +8203,7 @@ namespace WpfApp1
                 var paragraph = CreateOugaFlashLogParagraph();
                 AppendOugaFlashTimestamp(paragraph);
                 AppendOugaFlashStyledText(paragraph, "[ARB检测] ", "Purple", emphasized: true);
-                AppendOugaFlashStyledText(paragraph, label, "Black");
+                AppendOugaFlashStyledText(paragraph, LocalizeUiText(label), "Black");
                 AppendOugaFlashStyledText(paragraph, value, valueColor, emphasized);
                 OugaFlashLogTextBox.Document.Blocks.Add(paragraph);
                 OugaFlashLogTextBox.ScrollToEnd();
@@ -8251,7 +8270,7 @@ namespace WpfApp1
         private long _totalBytesToTransfer = 0;
         private long _currentBytesTransferred = 0;
         private double _currentTransferRate = 0; // MB/s
-        private string _operationProgressStatus = "0MB/s";
+                private string _operationProgressStatus = "0MB/s";
         
         // 多分区传输的总体积跟踪变量
         private long _totalSelectedPartitionBytes = 0; // 所有已勾选分区的总体积
@@ -8501,14 +8520,14 @@ namespace WpfApp1
 
                 if (TransferRateTextBlock != null)
                 {
-                    TransferRateTextBlock.Text = "已完成";
+                    TransferRateTextBlock.Text = LocalizeUiText("已完成");
                 }
             });
         }
 
         private void SetOperationProgressTag(string status)
         {
-            _operationProgressStatus = string.IsNullOrWhiteSpace(status) ? "0MB/s" : status;
+            _operationProgressStatus = string.IsNullOrWhiteSpace(status) ? "0MB/s" : LocalizeUiText(status);
             RefreshOperationProgressTag();
         }
 
@@ -8520,7 +8539,7 @@ namespace WpfApp1
             }
 
             int elapsedSeconds = Math.Max(0, (int)(DateTime.Now - _transferStartTime).TotalSeconds);
-            OperationProgressBar.Tag = $"{_operationProgressStatus}  |  Time:{elapsedSeconds}s";
+            OperationProgressBar.Tag = LocalizeUiText($"{_operationProgressStatus}  |  Time:{elapsedSeconds}s");
         }
 
         // 计算所有已勾选分区的总体积（以字节为单位）
@@ -8614,7 +8633,7 @@ namespace WpfApp1
                 currentSlot = currentSlot.Trim().TrimStart('_').ToLowerInvariant();
                 if (currentSlot is not ("a" or "b"))
                 {
-                    LogToOugaFlash("错误：无法检测当前槽位", "Red");
+                    LogToOugaFlash(LocalizeUiText("错误：无法检测当前槽位"), "Red");
                     return false;
                 }
 
@@ -8643,7 +8662,7 @@ namespace WpfApp1
                         return false;
                     }
                     LogErrorStep("修复Super");
-                    LogToOugaFlash("蜡笔了，Super真死！", "Red");
+                    LogToOugaFlash(LocalizeUiText("蜡笔了，Super真死！"), "Red");
                     return false;
                 }
 
@@ -8652,7 +8671,7 @@ namespace WpfApp1
                     return false;
                 }
 
-                LogToOugaFlash("正在重新创建逻辑分区...", "Yellow");
+                LogToOugaFlash(LocalizeUiText("正在重新创建逻辑分区..."), "Yellow");
                 if (!await CreateLogicalPartitionTargets(logicalTargetNames))
                 {
                     if (_ougaFlashStopRequested)
@@ -8660,7 +8679,7 @@ namespace WpfApp1
                         return false;
                     }
                     LogErrorStep("修复Super");
-                    LogToOugaFlash("蜡笔了，Super真死！", "Red");
+                    LogToOugaFlash(LocalizeUiText("蜡笔了，Super真死！"), "Red");
                     return false;
                 }
 
@@ -8716,7 +8735,7 @@ namespace WpfApp1
                     {
                         return _activeOujiaFlashSession.CurrentSlot;
                     }
-                    LogToOugaFlash("启动 fastboot 失败", "Red");
+                    LogToOugaFlash(LocalizeUiText("启动 fastboot 失败"), "Red");
                     return "";
                 }
 
@@ -8754,29 +8773,29 @@ namespace WpfApp1
 
                     if (_activeOujiaFlashSession?.CurrentSlot is "a" or "b")
                     {
-                        LogToOugaFlash("本次槽位查询无返回，继续使用任务已确认槽位.", "Orange");
+            LogToOugaFlash(LocalizeUiText("本次槽位查询无返回，继续使用任务已确认槽位."), "Orange");
                         return _activeOujiaFlashSession.CurrentSlot;
                     }
 
-                    LogToOugaFlash("未找到槽位信息", "Red");
+                    LogToOugaFlash(LocalizeUiText("未找到槽位信息"), "Red");
                     return "";
                 }
 
                 process.Kill();
                 if (_activeOujiaFlashSession?.CurrentSlot is "a" or "b")
                 {
-                    LogToOugaFlash("获取槽位信息超时，继续使用任务已确认槽位.", "Orange");
+                    LogToOugaFlash(LocalizeUiText("获取槽位信息超时，继续使用任务已确认槽位."), "Orange");
                     return _activeOujiaFlashSession.CurrentSlot;
                 }
 
-                LogToOugaFlash("获取槽位信息超时", "Red");
+                LogToOugaFlash(LocalizeUiText("获取槽位信息超时"), "Red");
                 return "";
             }
             catch (Exception ex)
             {
                 if (_activeOujiaFlashSession?.CurrentSlot is "a" or "b")
                 {
-                    LogToOugaFlash("槽位查询异常，继续使用任务已确认槽位.", "Orange");
+                    LogToOugaFlash(LocalizeUiText("槽位查询异常，继续使用任务已确认槽位."), "Orange");
                     return _activeOujiaFlashSession.CurrentSlot;
                 }
                 LogToOugaFlash($"获取槽位信息出错：{ex.Message}", "Red");
@@ -8819,7 +8838,7 @@ namespace WpfApp1
                     using Process? process = Process.Start(startInfo);
                     if (process is null)
                     {
-                        LogToOugaFlash($"删除分区失败：{fullPartitionName}", "Yellow");
+            LogToOugaFlash($"删除分区失败：{fullPartitionName}", "Yellow");
                         allOk = false;
                         continue;
                     }
@@ -8847,7 +8866,7 @@ namespace WpfApp1
                     else
                     {
                         process.Kill();
-                        LogToOugaFlash($"删除分区超时：{fullPartitionName}", "Yellow");
+            LogToOugaFlash($"删除分区超时：{fullPartitionName}", "Yellow");
                         allOk = false;
                     }
                     
@@ -8975,7 +8994,7 @@ namespace WpfApp1
                     {
                         return false;
                     }
-                    LogToOugaFlash("删除逻辑分区失败", "Red");
+                    LogToOugaFlash(LocalizeUiText("删除逻辑分区失败"), "Red");
                     return false;
                 }
 
@@ -8990,7 +9009,7 @@ namespace WpfApp1
                     {
                         return false;
                     }
-                    LogToOugaFlash("创建逻辑分区失败", "Red");
+                    LogToOugaFlash(LocalizeUiText("创建逻辑分区失败"), "Red");
                     return false;
                 }
 
@@ -9118,7 +9137,7 @@ namespace WpfApp1
                 string slot = await GetCurrentSlot();
                 if (string.IsNullOrWhiteSpace(slot))
                 {
-                    LogToOugaFlash("无法确认额外分区目标槽位，已跳过额外分区刷写.", "Red");
+                    LogToOugaFlash(LocalizeUiText("无法确认额外分区目标槽位，已跳过额外分区刷写."), "Red");
                     return false;
                 }
 
@@ -9177,7 +9196,7 @@ namespace WpfApp1
 
                 if (!success)
                 {
-                    LogToOugaFlash("刷入失败", "Red");
+                    LogToOugaFlash(LocalizeUiText("刷入失败"), "Red");
                 }
 
                 return success;
@@ -9224,7 +9243,7 @@ namespace WpfApp1
                 {
                     Dispatcher.Invoke(() =>
                     {
-                        LogToOugaFlash("解析刷机包对应机型失败，跳过解析步骤...", "Yellow");
+            LogToOugaFlash(LocalizeUiText("解析刷机包对应机型失败，跳过解析步骤..."), "Yellow");
                     });
                     return;
                 }
@@ -9234,7 +9253,7 @@ namespace WpfApp1
                 // 显示开始检测日志
                 Dispatcher.Invoke(() =>
                 {
-                    LogToOugaFlash("正在判断刷机包对应的机型...", "Yellow");
+                    LogToOugaFlash(LocalizeUiText("正在判断刷机包对应的机型..."), "Yellow");
                 });
 
                 // 检查payload_properties.txt文件是否存在
@@ -9242,7 +9261,7 @@ namespace WpfApp1
                 {
                     Dispatcher.Invoke(() =>
                     {
-                        LogToOugaFlash("解析刷机包对应机型失败，跳过解析步骤...", "Yellow");
+            LogToOugaFlash(LocalizeUiText("解析刷机包对应机型失败，跳过解析步骤..."), "Yellow");
                     });
                     return;
                 }
@@ -9271,7 +9290,7 @@ namespace WpfApp1
                 {
                     Dispatcher.Invoke(() =>
                     {
-                        LogToOugaFlash("解析刷机包对应机型失败，跳过解析步骤...", "Yellow");
+            LogToOugaFlash(LocalizeUiText("解析刷机包对应机型失败，跳过解析步骤..."), "Yellow");
                     });
                     return;
                 }
@@ -9361,7 +9380,7 @@ namespace WpfApp1
                 Dispatcher.Invoke(() =>
                 {
                     LogToOugaFlash($"刷机包对应的机型为{deviceModel}...", "Red");
-                    LogToOugaFlash("刷错包会导致设备黑砖，5秒后开始解包...");
+                    LogToOugaFlash(LocalizeUiText("刷错包会导致设备黑砖，5秒后开始解包..."));
                 });
 
                 // 等待5秒
@@ -9371,7 +9390,7 @@ namespace WpfApp1
             {
                 Dispatcher.Invoke(() =>
                 {
-                    LogToOugaFlash("解析刷机包对应机型失败，跳过解析步骤...");
+                    LogToOugaFlash(LocalizeUiText("解析刷机包对应机型失败，跳过解析步骤..."));
                 });
             }
         }
@@ -9396,7 +9415,7 @@ namespace WpfApp1
                 var selectedPartitions = OugaPartitionTableDataGrid.ItemsSource as System.Collections.ObjectModel.ObservableCollection<PartitionInfo>;
                 if (selectedPartitions == null || selectedPartitions.Count == 0)
                 {
-                    LogToOugaFlash("请先选择要刷写的分区", "Red");
+                    LogToOugaFlash(LocalizeUiText("请先选择要刷写的分区"), "Red");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -9406,7 +9425,7 @@ namespace WpfApp1
                 var partitionsToFlash = selectedPartitions.Where(p => p.IsSelected).ToList();
                 if (partitionsToFlash.Count == 0)
                 {
-                    LogToOugaFlash("请至少选择一个分区进行刷写", "Red");
+                    LogToOugaFlash(LocalizeUiText("请至少选择一个分区进行刷写"), "Red");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -9442,7 +9461,7 @@ namespace WpfApp1
                     string scatterPackPath = AfterSalesFlashPackTextBox.Text;
                     if (string.IsNullOrWhiteSpace(scatterPackPath) || scatterPackPath == "选择一个散包文件夹或将散包拖动到此自动选择...")
                     {
-                        LogToOugaFlash("请先选择散包文件夹", "Red");
+            LogToOugaFlash(LocalizeUiText("请先选择散包文件夹"), "Red");
                         HideProgressBar();
                         LogStepBegin("委托主页开始异步设备检测");
                         HandleStartDeviceDetection();
@@ -9452,7 +9471,7 @@ namespace WpfApp1
 
                     if (!Directory.Exists(scatterPackPath))
                     {
-                        LogToOugaFlash("散包文件夹不存在", "Red");
+            LogToOugaFlash(LocalizeUiText("散包文件夹不存在"), "Red");
                         HideProgressBar();
                         LogStepBegin("委托主页开始异步设备检测");
                         HandleStartDeviceDetection();
@@ -9474,7 +9493,7 @@ namespace WpfApp1
                     if (needMergeSuper)
                     {
                         // 直接执行打包super逻辑（内联）
-                        // 隐藏：LogToOugaFlash("开始合并散包为super...");
+                        // 隐藏：LogToOugaFlash(LocalizeUiText("开始合并散包为super..."));
                         
                         try
                         {
@@ -9491,7 +9510,7 @@ namespace WpfApp1
                         
                         if (!success)
                         {
-                            LogToOugaFlash("合并super失败", "Red");
+                            LogToOugaFlash(LocalizeUiText("合并super失败"), "Red");
                             HideProgressBar();
                             LogStepBegin("委托主页开始异步设备检测");
                             HandleStartDeviceDetection();
@@ -9499,7 +9518,7 @@ namespace WpfApp1
                             return;
                         }
 
-                        // 隐藏：LogToOugaFlash("Super镜像构建成功", "Green");
+                        // 隐藏：LogToOugaFlash(LocalizeUiText("Super镜像构建成功"), "Green");
                         LogStepBegin("构建刷机包");
                         LogStepEndDone();
 
@@ -9508,7 +9527,7 @@ namespace WpfApp1
                         {
                             try
                             {
-                                // 隐藏：LogToOugaFlash("开始清理残留分区文件/文件夹...");
+                                // 隐藏：LogToOugaFlash(LocalizeUiText("开始清理残留分区文件/文件夹..."));
                                 var usedPartitions = maker.ProcessedPartitions;
                                 
                                 var subDirs = Directory.GetDirectories(outputDir);
@@ -9557,11 +9576,11 @@ namespace WpfApp1
                                     }
                                 }
 
-                                // 隐藏：LogToOugaFlash("清理完成");
+                                // 隐藏：LogToOugaFlash(LocalizeUiText("清理完成"));
                             }
                             catch (Exception ex)
                             {
-                                LogToOugaFlash($"清理失败: {ex.Message}", "Yellow");
+                LogToOugaFlash($"清理失败: {ex.Message}", "Yellow");
                             }
                         }
 
@@ -9570,7 +9589,7 @@ namespace WpfApp1
                         {
                             try
                             {
-                                // 隐藏：LogToOugaFlash("开始过滤多余XML文件...");
+                                // 隐藏：LogToOugaFlash(LocalizeUiText("开始过滤多余XML文件..."));
                                 
                                 var blankGptFiles = Directory.GetFiles(outputDir, "rawprogram*_BLANK_GPT.xml");
                                 var wipePartFiles = Directory.GetFiles(outputDir, "rawprogram*_WIPE_PARTITIONS.xml");
@@ -9585,13 +9604,13 @@ namespace WpfApp1
                             }
                             catch (Exception ex)
                             {
-                                LogToOugaFlash($"XML过滤失败: {ex.Message}", "Yellow");
+                LogToOugaFlash($"XML过滤失败: {ex.Message}", "Yellow");
                             }
                         }
                     }
                     catch (Exception ex)
                     {
-                        LogToOugaFlash($"合并super失败: {ex.Message}", "Red");
+            LogToOugaFlash($"合并super失败: {ex.Message}", "Red");
                         HideProgressBar();
                         LogStepBegin("委托主页开始异步设备检测");
                         HandleStartDeviceDetection();
@@ -9613,7 +9632,7 @@ namespace WpfApp1
                     }
                     else
                     {
-                        LogToOugaFlash("检测到刷机包已合并，跳过制作步骤...", "Green");
+            LogToOugaFlash(LocalizeUiText("检测到刷机包已合并，跳过制作步骤..."), "Green");
                     }
 
                     // 与全量包模式共用设备等待能力：120秒原地倒计时并绑定同一台设备。
@@ -9664,7 +9683,7 @@ namespace WpfApp1
                         if (string.IsNullOrEmpty(result) || result.ToLower().Contains("error") || result.ToLower().Contains("failed"))
                         {
                             LogStepEndError();
-                            LogToOugaFlash("刷写super失败", "Red");
+                            LogToOugaFlash(LocalizeUiText("刷写super失败"), "Red");
                             HideProgressBar();
                             LogStepBegin("委托主页开始异步设备检测");
                             HandleStartDeviceDetection();
@@ -9676,7 +9695,7 @@ namespace WpfApp1
                     }
                     else
                     {
-                        LogToOugaFlash("未找到super.img文件", "Red");
+            LogToOugaFlash(LocalizeUiText("未找到super.img文件"), "Red");
                         HideProgressBar();
                         LogStepBegin("委托主页开始异步设备检测");
                         HandleStartDeviceDetection();
@@ -9685,7 +9704,7 @@ namespace WpfApp1
                     }
 
                     // 刷写完super后等待设备冷却（120秒倒计时）
-                    LogToOugaFlash("单次传输数据较大，等待设备冷却中...", "Yellow");
+                    LogToOugaFlash(LocalizeUiText("单次传输数据较大，等待设备冷却中..."), "Yellow");
                     
                     // 创建一个段落用于显示倒计时
                     System.Windows.Documents.Paragraph countdownParagraph = null;
@@ -9696,7 +9715,7 @@ namespace WpfApp1
                         countdownParagraph = CreateOugaFlashLogParagraph();
                         AppendOugaFlashTimestamp(countdownParagraph);
                         
-                        countdownRun = new System.Windows.Documents.Run("剩余时间：120秒");
+                                                countdownRun = new System.Windows.Documents.Run(LocalizeUiText("剩余时间：120秒"));
                         countdownRun.Foreground = GetOugaFlashLogBrush("Yellow");
                         countdownRun.FontWeight = System.Windows.FontWeights.Bold;
                         countdownParagraph.Inlines.Add(countdownRun);
@@ -9712,7 +9731,7 @@ namespace WpfApp1
                         {
                             if (countdownRun != null)
                             {
-                                countdownRun.Text = $"剩余时间：{remaining}秒";
+                                                                countdownRun.Text = LocalizeUiText($"剩余时间：{remaining}秒");
                             }
                         });
                         
@@ -9724,7 +9743,7 @@ namespace WpfApp1
                     {
                         if (countdownRun != null)
                         {
-                            countdownRun.Text = "设备冷却完成";
+                                                        countdownRun.Text = LocalizeUiText("设备冷却完成");
                             countdownRun.Foreground = GetOugaFlashLogBrush("Green");
                         }
                     });
@@ -9820,7 +9839,7 @@ namespace WpfApp1
                             afterSalesDeviceSerial,
                             toFastbootd: true))
                     {
-                        LogToOugaFlash("无法重启到FastbootD模式", "Red");
+            LogToOugaFlash(LocalizeUiText("无法重启到FastbootD模式"), "Red");
                         HideProgressBar();
                         LogStepBegin("委托主页开始异步设备检测");
                         HandleStartDeviceDetection();
@@ -9856,11 +9875,11 @@ namespace WpfApp1
                     }
 
                     // 获取当前槽位
-                    LogToOugaFlash("正在获取设备槽位信息...");
+                    LogToOugaFlash(LocalizeUiText("正在获取设备槽位信息..."));
                     string currentSlot = await GetCurrentSlot();
                     if (string.IsNullOrEmpty(currentSlot))
                     {
-                        LogToOugaFlash("无法获取设备槽位，默认使用槽位a", "Yellow");
+            LogToOugaFlash(LocalizeUiText("无法获取设备槽位，默认使用槽位a"), "Yellow");
                         currentSlot = "a";
                     }
                     else
@@ -10097,7 +10116,7 @@ namespace WpfApp1
                                 afterSalesDeviceSerial,
                                 toFastbootd: true))
                         {
-                            LogToOugaFlash("无法重启到FastbootD模式，请尝试修复FastbootD", "Red");
+                            LogToOugaFlash(LocalizeUiText("无法重启到FastbootD模式，请尝试修复FastbootD"), "Red");
                             HideProgressBar();
                             LogStepBegin("委托主页开始异步设备检测");
                             HandleStartDeviceDetection();
@@ -10134,11 +10153,11 @@ namespace WpfApp1
                     }
 
                     // 步骤3：获取当前设备的启动槽位
-                    LogToOugaFlash("正在获取设备槽位信息...");
+                    LogToOugaFlash(LocalizeUiText("正在获取设备槽位信息..."));
                     string currentSlot = await GetCurrentSlot();
                     if (string.IsNullOrEmpty(currentSlot))
                     {
-                        LogToOugaFlash("无法获取设备槽位，默认使用槽位a", "Yellow");
+            LogToOugaFlash(LocalizeUiText("无法获取设备槽位，默认使用槽位a"), "Yellow");
                         currentSlot = "a";
                     }
                     else
@@ -10278,7 +10297,7 @@ namespace WpfApp1
                                 afterSalesDeviceSerial,
                                 toFastbootd: false))
                         {
-                            LogToOugaFlash("无法重启到Fastboot模式", "Red");
+                            LogToOugaFlash(LocalizeUiText("无法重启到Fastboot模式"), "Red");
                         }
                         else
                         {
@@ -10374,7 +10393,7 @@ namespace WpfApp1
                             }
                             else
                             {
-                                LogToOugaFlash(
+                LogToOugaFlash(
                                     "等待Fastboot设备连接超时，跳过modem分区刷写",
                                     "Red");
                             }
@@ -10468,7 +10487,7 @@ namespace WpfApp1
                 }
                 else
                 {
-                    LogToOugaFlash("请开启FBD模式开关", "Red");
+                    LogToOugaFlash(LocalizeUiText("请开启FBD模式开关"), "Red");
                 }
 
                 HideProgressBar();
@@ -10591,14 +10610,14 @@ namespace WpfApp1
         {
             try
             {
-                LogToOugaFlash("启动全自动救砖模式", "Green");
+                LogToOugaFlash(LocalizeUiText("启动全自动救砖模式"), "Green");
                 
                 // 1. 显示用户已确认支持自动救砖的机型。
                 string selectedModel = await ShowDeviceSelectionDialog(
                     AutoBrickRecoveryRomDevices.Select(item => item.DisplayName).ToList());
                 if (string.IsNullOrEmpty(selectedModel))
                 {
-                    LogToOugaFlash("用户取消了机型选择", "Yellow");
+                    LogToOugaFlash(LocalizeUiText("用户取消了机型选择"), "Yellow");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -10610,7 +10629,7 @@ namespace WpfApp1
                         item.DisplayName.Equals(selectedModel, StringComparison.OrdinalIgnoreCase));
                 if (selectedDevice == null)
                 {
-                    LogToOugaFlash("无法识别所选机型，请重新选择", "Red");
+                    LogToOugaFlash(LocalizeUiText("无法识别所选机型，请重新选择"), "Red");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -10652,7 +10671,7 @@ namespace WpfApp1
                 if (availableVersions.Count == 0)
                 {
                     LogStepEndError();
-                    LogToOugaFlash("ROM专区暂未收录该机型的售后包版本", "Red");
+                    LogToOugaFlash(LocalizeUiText("ROM专区暂未收录该机型的售后包版本"), "Red");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -10665,7 +10684,7 @@ namespace WpfApp1
                     availableVersions);
                 if (string.IsNullOrWhiteSpace(selectedVersion))
                 {
-                    LogToOugaFlash("用户取消了版本选择", "Yellow");
+                    LogToOugaFlash(LocalizeUiText("用户取消了版本选择"), "Yellow");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -10716,7 +10735,7 @@ namespace WpfApp1
                 if (string.IsNullOrWhiteSpace(downloadUrl))
                 {
                     LogStepEndError();
-                    LogToOugaFlash("当前版本没有可用的售后包下载链接", "Red");
+                    LogToOugaFlash(LocalizeUiText("当前版本没有可用的售后包下载链接"), "Red");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -10729,7 +10748,7 @@ namespace WpfApp1
                 folderDialog.Description = "请选择刷机包下载保存路径";
                 if (folderDialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
                 {
-                    LogToOugaFlash("用户取消了路径选择", "Yellow");
+                    LogToOugaFlash(LocalizeUiText("用户取消了路径选择"), "Yellow");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
@@ -10763,7 +10782,7 @@ namespace WpfApp1
                     return;
                 }
 
-                LogToOugaFlash("磁盘空间检查通过", "Green");
+                LogToOugaFlash(LocalizeUiText("磁盘空间检查通过"), "Green");
 
                 // 6. 下载刷机包
                 string fileName = Uri.TryCreate(
@@ -10778,7 +10797,7 @@ namespace WpfApp1
                 }
                 string zipFilePath = Path.Combine(savePath, fileName);
                  
-                LogToOugaFlash("开始下载刷机包...", "Green");
+                LogToOugaFlash(LocalizeUiText("开始下载刷机包..."), "Green");
                 bool downloadSuccess = await DownloadWithAria2(
                     downloadUrl,
                     zipFilePath,
@@ -10786,37 +10805,37 @@ namespace WpfApp1
                 
                 if (!downloadSuccess)
                 {
-                    LogToOugaFlash("下载失败", "Red");
+                    LogToOugaFlash(LocalizeUiText("下载失败"), "Red");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
                     return;
                 }
 
-                LogToOugaFlash("下载完成", "Green");
+                LogToOugaFlash(LocalizeUiText("下载完成"), "Green");
 
                 // 7. 解压刷机包
                 string extractPath = Path.Combine(savePath, Path.GetFileNameWithoutExtension(fileName));
-                LogToOugaFlash("开始解压刷机包...", "Green");
+                LogToOugaFlash(LocalizeUiText("开始解压刷机包..."), "Green");
                 
                 bool extractSuccess = await ExtractWith7z(zipFilePath, extractPath);
                 
                 if (!extractSuccess)
                 {
-                    LogToOugaFlash("解压失败", "Red");
+                    LogToOugaFlash(LocalizeUiText("解压失败"), "Red");
                     LogStepBegin("委托主页开始异步设备检测");
                     HandleStartDeviceDetection();
                     LogStepEndOk();
                     return;
                 }
 
-                LogToOugaFlash("解压完成", "Green");
+                LogToOugaFlash(LocalizeUiText("解压完成"), "Green");
 
                 // 8. 删除zip文件
                 try
                 {
                     File.Delete(zipFilePath);
-                    LogToOugaFlash("已删除压缩包", "Green");
+                    LogToOugaFlash(LocalizeUiText("已删除压缩包"), "Green");
                 }
                 catch (Exception ex)
                 {
@@ -10842,10 +10861,10 @@ namespace WpfApp1
                 });
 
                 // 11. 加载分区列表
-                LogToOugaFlash("正在加载分区列表...", "Green");
+                LogToOugaFlash(LocalizeUiText("正在加载分区列表..."), "Green");
                 ParseAfterSalesImages(actualPackPath);
 
-                LogToOugaFlash("刷机包准备完成，开始刷写...", "Green");
+                LogToOugaFlash(LocalizeUiText("刷机包准备完成，开始刷写..."), "Green");
 
                 // 等待分区加载完成
                 await Task.Delay(500);
@@ -10902,6 +10921,8 @@ namespace WpfApp1
             double height)
         {
             string selectedItem = string.Empty;
+            title = LocalizeUiText(title);
+            prompt = LocalizeUiText(prompt);
 
             await Dispatcher.InvokeAsync(() =>
             {
@@ -10981,7 +11002,7 @@ namespace WpfApp1
 
                 var cancelButton = new System.Windows.Controls.Button
                 {
-                    Content = "取消",
+                    Content = LocalizeUiText("取消"),
                     Width = 88,
                     Height = 32,
                     IsCancel = true,
@@ -10994,7 +11015,7 @@ namespace WpfApp1
 
                 var okButton = new System.Windows.Controls.Button
                 {
-                    Content = "确定",
+                    Content = LocalizeUiText("确定"),
                     Width = 88,
                     Height = 32,
                     IsDefault = true,
@@ -11207,7 +11228,7 @@ namespace WpfApp1
                 string fastbootPath = GetOugaFastbootExecutablePath();
                 if (string.IsNullOrEmpty(fastbootPath) || !File.Exists(fastbootPath))
                 {
-                    LogToOugaFlash("缺少fastboot.exe", "Red");
+                    LogToOugaFlash(LocalizeUiText("缺少fastboot.exe"), "Red");
                     return false;
                 }
 
@@ -11223,7 +11244,7 @@ namespace WpfApp1
                     timeoutSeconds: 30);
                 if (!getvarResult.Success)
                 {
-                    LogToOugaFlash("无法获取设备变量信息...", "Orange");
+                    LogToOugaFlash(LocalizeUiText("无法获取设备变量信息..."), "Orange");
                     AppendOugaFastbootFailureOutput(getvarResult.Output);
                     return false;
                 }
@@ -11333,7 +11354,7 @@ namespace WpfApp1
                 if (!Directory.Exists(folderPath))
                 {
                     // 在日志框中显示错误信息
-                 AppendOugaFlashParagraphLog("错误: 选择的文件夹不存在！", "Red");
+                 AppendOugaFlashParagraphLog(LocalizeUiText("错误: 选择的文件夹不存在！"), "Red");
                  OugaFlashLogTextBox.ScrollToEnd();
                     return;
                 }
@@ -11395,7 +11416,7 @@ namespace WpfApp1
             catch (Exception ex)
             {
                 // 在日志框中显示错误信息
-                 AppendOugaFlashParagraphLog($"错误: 加载镜像文件时发生错误: {ex.Message}", "Red");
+                 AppendOugaFlashParagraphLog(LocalizeUiText($"错误: 加载镜像文件时发生错误: {ex.Message}"), "Red");
                  OugaFlashLogTextBox.ScrollToEnd();
             }
         }
