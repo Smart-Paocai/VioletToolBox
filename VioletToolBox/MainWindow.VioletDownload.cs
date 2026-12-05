@@ -522,6 +522,7 @@ namespace WpfApp1
 
         private void AppendVioletDownloadLog(string message)
         {
+            message = LocalizeUiText(message ?? "");
             VioletDownloadLogTextBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
             VioletDownloadLogTextBox.ScrollToEnd();
         }

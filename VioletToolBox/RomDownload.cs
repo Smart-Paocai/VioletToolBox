@@ -681,6 +681,7 @@ namespace WpfApp1
 
         private void SetRomSelectOutput(string text, string level = "信息")
         {
+            level = LocalizeUiText(level);
             text = CleanLink(text);
             if (string.Equals(_lastRomSelectOutputText, text, StringComparison.Ordinal))
             {
@@ -701,6 +702,7 @@ namespace WpfApp1
 
         private void SetLenovoQueryOutput(string text, string level = "信息")
         {
+            level = LocalizeUiText(level);
             text = CleanLink(text);
             if (string.Equals(_lastLenovoQueryOutputText, text, StringComparison.Ordinal))
             {
