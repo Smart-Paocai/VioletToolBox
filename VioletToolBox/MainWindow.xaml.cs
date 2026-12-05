@@ -6572,9 +6572,10 @@ namespace WpfApp1
         {
             try
             {
+                // 优先使用发布包自带的 CMD.bat（会配置完整刷机环境变量）
                 string platformToolsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "platform-tools");
                 string cmdBatPath = Path.Combine(platformToolsPath, "CMD.bat");
-                
+
                 if (File.Exists(cmdBatPath))
                 {
                     ProcessStartInfo startInfo = new ProcessStartInfo
@@ -6584,11 +6585,29 @@ namespace WpfApp1
                         WorkingDirectory = platformToolsPath
                     };
                     Process.Start(startInfo);
+                    return;
                 }
-                else
+
+                // 发布包缺失时（如源码 Debug 构建）自动降级：
+                // 探测 adb/fastboot 所在的 platform-tools 目录（含 winget、PATH 等场景），
+                // 将其加入 PATH 后启动系统 cmd，保证命令行里可直接使用 adb / fastboot。
+                string adbPath = GetToolPath("adb.exe");
+                string? toolsDir = File.Exists(adbPath)
+                    ? Path.GetDirectoryName(adbPath)
+                    : null;
+
+                var fallbackInfo = new ProcessStartInfo
                 {
-                    ShowMessage($"未找到CMD.bat文件: {cmdBatPath}");
+                    FileName = "cmd.exe",
+                    UseShellExecute = false,
+                    WorkingDirectory = Directory.Exists(toolsDir ?? string.Empty) ? toolsDir! : AppDomain.CurrentDomain.BaseDirectory
+                };
+                if (!string.IsNullOrEmpty(toolsDir))
+                {
+                    string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+                    fallbackInfo.EnvironmentVariables["PATH"] = toolsDir + ";" + currentPath;
                 }
+                Process.Start(fallbackInfo);
             }
             catch (Exception ex)
             {
@@ -8479,7 +8498,10 @@ namespace WpfApp1
 
         private void ShowMessage(string message)
         {
-    }
+            // 恢复错误/提示反馈：原开源版本此处方法体为空，
+            // 导致 CMD命令行等功能的失败分支静默无反应。
+            System.Windows.MessageBox.Show(message, "紫罗兰工具箱", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
 
     private sealed class DriverFileItem
     {
