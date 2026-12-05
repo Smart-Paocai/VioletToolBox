@@ -48,6 +48,23 @@ foreach ($name in @("fh_loader.exe", "magiskboot.exe", "QSaharaServer.exe", "vio
     Copy-Item (Join-Path $src $name) $outDir -Force -ErrorAction SilentlyContinue
 }
 
+Write-Host "==> 修复 CMD.bat 编码（根治乱码）..."
+# 官方 CMD.bat 为 GBK 编码，而彩色输出引擎 ECHOC 按 GetConsoleCP() 解码参数：
+# 在系统代码页为 65001（Beta UTF-8）的机器上，GBK 字节按 UTF-8 解码全部变乱码。
+# 修复方式：转为 UTF-8 编码并在开头插入 chcp 65001，使解码页与文件编码
+# 在 GBK / UTF-8 两种系统上均保持一致。
+$cmdBat = Join-Path $outDir "platform-tools\CMD.bat"
+if (Test-Path $cmdBat) {
+    $gbk = [Text.Encoding]::GetEncoding(936)
+    $text = $gbk.GetString([IO.File]::ReadAllBytes($cmdBat))
+    $lines = ($text -replace "`r`n", "`n") -split "`n" | ForEach-Object { $_.TrimEnd("`r") }
+    if ($lines[0] -eq "@ECHO OFF") { $body = $lines[1..($lines.Count-1)] } else { $body = $lines }
+    $fixed = @("@ECHO OFF", "chcp 65001 >nul") + $body
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [IO.File]::WriteAllText($cmdBat, ($fixed -join "`r`n") + "`r`n", $utf8NoBom)
+    Write-Host "    CMD.bat 已转为 UTF-8 + chcp 65001"
+}
+
 Write-Host ""
 Write-Host "完成。已补齐:"
 Write-Host "  - $repoRoot\..\断点续传\aria2c.exe   (构建自动复制到 exe\)"
