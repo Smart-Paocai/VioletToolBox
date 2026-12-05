@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -1478,8 +1479,89 @@ namespace WpfApp1
                 return LocalizeUiText("检测失败") + sourceText[(detectionFailurePrefix.Length - 1)..];
             }
 
-            return sourceText;
+            return LocalizeUiTextByTemplate(sourceText, texts);
         }
+
+        // Runtime log messages interpolate file names, port numbers, partition names and other
+        // pass-through values into fixed Chinese sentence patterns. Registering every concrete
+        // combination is impossible, so an unmatched message is generalized: each run of
+        // non-CJK content (digits, paths, identifiers, punctuation surrounding them) is replaced
+        // with a {n} placeholder to form a skeleton, and the skeleton is looked up in the same
+        // dictionary where template keys look like "找到分区文件: {0} ({1})". On a hit the
+        // original runs are substituted back into the translated template. Values that contain
+        // CJK characters (for example a Chinese file name) are kept in place and never split,
+        // so a failed lookup falls through to the raw message unchanged.
+        private string LocalizeUiTextByTemplate(string sourceText, IReadOnlyDictionary<string, string> texts)
+        {
+            if (!ContainsCjk(sourceText))
+            {
+                return sourceText;
+            }
+
+            var parameters = new List<string>();
+            var skeletonBuilder = new StringBuilder(sourceText.Length);
+            int index = 0;
+            int length = sourceText.Length;
+            while (index < length)
+            {
+                                char current = sourceText[index];
+                if (IsCjkChar(current))
+                {
+                    skeletonBuilder.Append(current);
+                    index++;
+                    continue;
+                }
+
+                int start = index;
+                while (index < length && !IsCjkChar(sourceText[index]))
+                {
+                    index++;
+                }
+
+                string run = sourceText[start..index];
+                // Whitespace and separators between two CJK segments belong to the sentence
+                // pattern, not to a value; only runs that carry non-separator content are
+                // treated as interpolated parameters.
+                if (run.AsSpan().Trim().Length == 0 || run.All(c => "：:，,。.、|[]()（）".Contains(c)))
+                {
+                    skeletonBuilder.Append(run);
+                    continue;
+                }
+
+                string trimmed = run.Trim();
+                                int parameterIndex = parameters.Count;
+                parameters.Add(trimmed);
+                skeletonBuilder.Append("{").Append(parameterIndex).Append("}");
+            }
+
+            string skeleton = skeletonBuilder.ToString();
+            if (parameters.Count == 0 || !texts.TryGetValue(skeleton, out string? template))
+            {
+                return sourceText;
+            }
+
+            for (int i = 0; i < parameters.Count; i++)
+            {
+                template = template.Replace("{" + i + "}", parameters[i]);
+            }
+
+            return template;
+        }
+
+                private static bool ContainsCjk(string text)
+        {
+            foreach (char c in text)
+            {
+                if (IsCjkChar(c))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+                private static bool IsCjkChar(char c) => c is >= (char)0x4E00 and <= (char)0x9FFF;
 
         private void SetLocalizedText(TextBlock textBlock, string rawText)
         {

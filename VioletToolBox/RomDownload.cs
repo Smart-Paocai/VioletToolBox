@@ -655,6 +655,7 @@ namespace WpfApp1
             var logRichTextBox = RomDownloadLogRichTextBox;
             if (logRichTextBox == null) return;
 
+            message = LocalizeUiText(message ?? "");
             string timestamp = DateTime.Now.ToString("HH:mm:ss");
 
             Dispatcher.Invoke(() =>
@@ -672,7 +673,7 @@ namespace WpfApp1
                 {
                     Foreground = defaultBrush
                 });
-                AppendLogMessageRuns(paragraph, message, defaultBrush);
+                AppendLogMessageRuns(paragraph, LocalizeUiText(message), defaultBrush);
                 logRichTextBox.Document.Blocks.Add(paragraph);
                 logRichTextBox.ScrollToEnd();
             });
@@ -694,7 +695,7 @@ namespace WpfApp1
 
             if (!string.IsNullOrWhiteSpace(text))
             {
-                AppendRomDownloadLog(level, $"Rom获取输出：{Environment.NewLine}{text}");
+                AppendRomDownloadLog(level, $"{LocalizeUiText("Rom获取输出")}：{Environment.NewLine}{text}");
             }
         }
 
@@ -714,7 +715,7 @@ namespace WpfApp1
 
             if (!string.IsNullOrWhiteSpace(text))
             {
-                AppendRomDownloadLog(level, $"联想查包输出：{Environment.NewLine}{text}");
+                AppendRomDownloadLog(level, $"{LocalizeUiText("联想查包输出")}：{Environment.NewLine}{text}");
             }
         }
 
