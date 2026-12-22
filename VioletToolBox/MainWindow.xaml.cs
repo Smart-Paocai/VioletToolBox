@@ -7583,10 +7583,10 @@ namespace WpfApp1
                 var results = await Task.WhenAll(adbTask, fastbootTask);
                 if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
 
-                string adbDevicesOutput = results[0];
+                var adbDevices = AdbDeviceList.Parse(results[0]);
                 string fastbootDevicesOutput = results[1];
-                
-                bool hasAdbDevice = adbDevicesOutput.Contains("\tdevice");
+
+                bool hasAdbDevice = adbDevices.Count > 0;
                 bool hasFastbootDevice = fastbootDevicesOutput.Contains("fastboot");
                 
                 // 如果两种设备都没有连接
@@ -7619,20 +7619,11 @@ namespace WpfApp1
                 // 收集所有设备序列号（ADB和Fastboot）
                 var allDeviceSerials = new List<string>();
                 
-                // 收集ADB设备序列号
-                if (hasAdbDevice)
+                foreach (var serial in adbDevices.Keys)
                 {
-                    var lines = adbDevicesOutput.Split('\n');
-                    foreach (var line in lines)
-                    {
-                        if (line.Contains("\tdevice"))
-                        {
-                            var serial = line.Split('\t')[0].Trim();
-                            allDeviceSerials.Add($"{serial} (ADB)");
-                        }
-                    }
+                    allDeviceSerials.Add($"{serial} (ADB)");
                 }
-                
+
                 // 收集Fastboot设备序列号
                 if (hasFastbootDevice)
                 {
@@ -7683,26 +7674,10 @@ namespace WpfApp1
 
                 if (hasAdbDevice && (selectedDevice.Contains("(ADB)") || !selectedDevice.Contains("(Fastboot)")))
                 {
-                    // 获取选中的ADB设备序列号
-                    string deviceSerial = "--";
-                    if (selectedDevice.Contains("(ADB)"))
-                    {
-                        deviceSerial = selectedDevice.Replace(" (ADB)", "").Trim();
-                    }
-                    else
-                    {
-                        // 如果没有选中特定设备，使用第一个ADB设备
-                        var lines = adbDevicesOutput.Split('\n');
-                        foreach (var line in lines)
-                        {
-                            if (line.Contains("\tdevice"))
-                            {
-                                deviceSerial = line.Split('\t')[0].Trim();
-                                break;
-                            }
-                        }
-                    }
-                    
+                    var selectedSerial = selectedDevice.Replace(" (ADB)", "").Trim();
+                    var deviceSerial = adbDevices.ContainsKey(selectedSerial) ? selectedSerial : adbDevices.Keys.First();
+                    bool isRecovery = adbDevices[deviceSerial] == "recovery";
+
                     // 并行获取设备信息（使用-s参数指定设备）
                     var deviceModelTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.product.model");
                     var deviceCodeTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.product.device");
@@ -7819,7 +7794,7 @@ namespace WpfApp1
                     string selinuxText = NormalizeSelinuxStatus(selinuxStatus);
                     
                     status = "已连接";
-                    connectionType = "系统";
+                    connectionType = isRecovery ? "Recovery" : "系统";
                     
                     string trimmedModel = deviceModel.Trim();
                     string trimmedCode = deviceCode.Trim();
