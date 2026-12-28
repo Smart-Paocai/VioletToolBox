@@ -34,6 +34,7 @@ using AFlashTool.Modular.Super;
 using AFlashTool.Modular.Super.LpMake;
 using Yu.Modular.Qualcomm.Firehose.Parsers;
 
+using DataGrid = System.Windows.Controls.DataGrid;
 using EdlPartitionInfo = SharpEDL.DataClass.PartitionInfo;
 
 namespace WpfApp1

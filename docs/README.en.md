@@ -83,7 +83,7 @@ Download or copy OTA ZIPs, fastboot packages, and Boot images for OPPO, OPLUS, r
 
 ## Build
 
-Requirements: Windows 10/11 and .NET 8 SDK or later.
+Requirements: Windows 10/11 and .NET 11 SDK or later.
 
 ```powershell
 dotnet restore VioletToolBox/SmartTool.csproj

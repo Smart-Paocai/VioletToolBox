@@ -23,6 +23,7 @@ using System.Globalization;
 using System.ComponentModel;
 using Microsoft.Win32;
 using System.IO.Compression;
+using DataGrid = System.Windows.Controls.DataGrid;
 using IOPath = System.IO.Path;
 using IOFile = System.IO.File;
 using SmartTool;

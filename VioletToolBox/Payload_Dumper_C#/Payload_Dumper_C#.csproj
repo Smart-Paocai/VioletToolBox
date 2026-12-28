@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <AssemblyName>violet_payload</AssemblyName>
     <RootNamespace>Payload_Dumper_C_</RootNamespace>
     <Nullable>enable</Nullable>

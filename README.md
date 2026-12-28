@@ -111,7 +111,7 @@ ROM 专区 API 面向开发者开放，请合理使用，勿滥用服务资源�
 
 ## 构建
 
-开发环境：Windows 10/11，.NET 8 SDK 或更高版本。
+开发环境：Windows 10/11，.NET 11 SDK 或更高版本。
 
 ```powershell
 dotnet restore VioletToolBox/SmartTool.csproj

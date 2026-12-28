@@ -25,6 +25,7 @@ using Microsoft.Win32;
 using SharpVectors.Converters;
 using System.IO.Compression;
 using System.Net.Sockets;
+using DataGrid = System.Windows.Controls.DataGrid;
 using IOPath = System.IO.Path;
 using IOFile = System.IO.File;
 using MediaBrushes = System.Windows.Media.Brushes;

@@ -1562,7 +1562,7 @@ namespace WpfApp1
                     "..",
                     "..",
                     "Release",
-                    "net8.0-windows",
+                    "net11.0-windows",
                     "win-x64",
                     "LKM_Patch"))
             };

@@ -8503,7 +8503,7 @@
                                                         <TextBlock Text="C#" Style="{StaticResource AboutTagTextStyle}"/>
                                                     </Border>
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                        <TextBlock Text=".NET 8" Style="{StaticResource AboutTagTextStyle}"/>
+                                                        <TextBlock Text=".NET 11" Style="{StaticResource AboutTagTextStyle}"/>
                                                     </Border>
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
                                                         <TextBlock Text="WPF" Style="{StaticResource AboutTagTextStyle}"/>
