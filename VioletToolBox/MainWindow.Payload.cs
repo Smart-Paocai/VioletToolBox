@@ -951,6 +951,7 @@ namespace WpfApp1
 
         private void AppendPayloadLog(string message)
         {
+            message = LocalizeUiText(message ?? "");
             if (!Dispatcher.CheckAccess())
             {
                 Dispatcher.Invoke(() => AppendPayloadLog(message));
@@ -1035,6 +1036,7 @@ namespace WpfApp1
 
         private void AppendPayloadExtractFail(string text = "失败")
         {
+            text = LocalizeUiText(text ?? "");
             if (!Dispatcher.CheckAccess())
             {
                 Dispatcher.Invoke(() => AppendPayloadExtractFail(text));
@@ -1056,6 +1058,7 @@ namespace WpfApp1
 
         private void SetPayloadStatus(string status)
         {
+            status = LocalizeUiText(status ?? "");
             UpdatePayloadProgressTag();
         }
 
@@ -1087,8 +1090,8 @@ namespace WpfApp1
         {
             TimeSpan elapsedTime = _payloadStopwatch.Elapsed;
             string elapsed = $"{(long)elapsedTime.TotalMinutes:00}:{elapsedTime.Seconds:00}";
-            OverallProgressBar.Tag = $"速度: {_payloadCurrentSpeed}  |  耗时: {elapsed}";
-        }
+                        OverallProgressBar.Tag = LocalizeUiText($"速度: {_payloadCurrentSpeed}  |  耗时: {elapsed}");
+            }
 
         private static string ToPayloadReadableSpeed(double bytesPerSecond)
         {

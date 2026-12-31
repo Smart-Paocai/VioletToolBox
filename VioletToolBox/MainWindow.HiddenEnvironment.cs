@@ -1585,6 +1585,7 @@ namespace WpfApp1
 
         private void UpdateHiddenRootProgress(double value, string status)
         {
+            status = LocalizeUiText(status ?? "");
             void Update()
             {
                 HiddenRootProgressBar.Value = Math.Clamp(value, 0, 100);
@@ -2354,6 +2355,8 @@ namespace WpfApp1
 
         private void AddHiddenRootLog(string level, string message)
         {
+            level = LocalizeUiText(level ?? "");
+            message = LocalizeUiText(message ?? "");
             Dispatcher.Invoke(() =>
             {
                 try
@@ -2397,6 +2400,8 @@ namespace WpfApp1
         // 在同一行追加日志状态（用于显示OK/Done等状态）
         private void AppendHiddenRootLogStatus(string level, string status)
         {
+            level = LocalizeUiText(level ?? "");
+            status = LocalizeUiText(status ?? "");
             Dispatcher.Invoke(() =>
             {
                 try
