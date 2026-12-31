@@ -33,7 +33,7 @@ Android डिवाइस विकास, रखरखाव और फ्ल�
 
 ## बिल्ड
 
-Windows 10/11 और .NET 8 SDK या बाद का संस्करण आवश्यक है।
+Windows 10/11 और .NET 11 SDK या बाद का संस्करण आवश्यक है।
 
 ```powershell
 dotnet restore VioletToolBox/SmartTool.csproj

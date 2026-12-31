@@ -33,7 +33,7 @@ Bộ công cụ đa năng cho phát triển, bảo trì và flash thiết bị A
 
 ## Xây dựng
 
-Cần Windows 10/11 và .NET 8 SDK trở lên.
+Cần Windows 10/11 và .NET 11 SDK trở lên.
 
 ```powershell
 dotnet restore VioletToolBox/SmartTool.csproj

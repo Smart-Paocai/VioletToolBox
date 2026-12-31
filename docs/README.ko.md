@@ -33,7 +33,7 @@ Android 기기 개발·유지보수·플래싱을 위한 다기능 도구 상자
 
 ## 빌드
 
-Windows 10/11 및 .NET 8 SDK 이상이 필요합니다.
+Windows 10/11 및 .NET 11 SDK 이상이 필요합니다.
 
 ```powershell
 dotnet restore VioletToolBox/SmartTool.csproj

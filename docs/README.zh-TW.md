@@ -33,7 +33,7 @@
 
 ## 建置
 
-需求：Windows 10/11、.NET 8 SDK 或更高版本。
+需求：Windows 10/11、.NET 11 SDK 或更高版本。
 
 ```powershell
 dotnet restore VioletToolBox/SmartTool.csproj

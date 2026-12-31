@@ -33,7 +33,7 @@ Android 端末の開発・保守・フラッシュ向け多機能ツールボッ
 
 ## ビルド
 
-Windows 10/11 と .NET 8 SDK 以降が必要です。
+Windows 10/11 と .NET 11 SDK 以降が必要です。
 
 ```powershell
 dotnet restore VioletToolBox/SmartTool.csproj
